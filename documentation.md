@@ -81,7 +81,7 @@ Both share the same colors, typography, and components, so the app reads as one 
 | pnpm            | 10       | Package manager                                              |
 | Target platform | Android  | Tested in Expo Go on a physical device and/or emulator       |
 
-**Package manager: pnpm.** All Expo-aware packages are installed with `pnpm expo install <package>` so versions match SDK 57. The project is scaffolded with `pnpm dlx create-heroui-native-app@latest` using the tabs template, which wires up Expo Router, HeroUI Native, Uniwind, and all peer dependencies.
+**Package manager: pnpm.** All Expo-aware packages are installed with `pnpm expo install <package>` so versions match SDK 57. The project starts from the default Expo template (reset to a blank app); HeroUI Native, Uniwind, and their peer dependencies are added manually.
 
 ### 2.2 Stack Decisions
 
@@ -114,26 +114,25 @@ Both share the same colors, typography, and components, so the app reads as one 
 
 ### 2.3 Folder Structure
 
-Hybrid vertical: Expo Router routes in `app/`, feature logic in `src/features/`, shared building blocks in `src/shared/`. A feature never imports from another feature; anything needed by two features is lifted into `src/shared/`.
+Hybrid vertical: Expo Router routes in `src/app/`, feature logic in `src/features/`, shared building blocks in `src/shared/`. A feature never imports from another feature; anything needed by two features is lifted into `src/shared/`.
 
 ```
-app/                              # Expo Router routes ONLY
-  _layout.tsx                     # Providers: fonts, HeroUI, QueryClient (persisted), AuthProvider
-  (auth)/
-    _layout.tsx                   # Stack, no header
-    login.tsx
-    register.tsx
-  (app)/
-    _layout.tsx                   # Stack: tabs + artwork detail
-    (tabs)/
-      _layout.tsx                 # Bottom tab bar
-      index.tsx                   # Home
-      saved.tsx                   # Saved
-      profile.tsx                 # Profile
-    artwork/
-      [id].tsx                    # Art View (id = Wikidata QID, e.g. Q12418)
-
 src/
+  app/                            # Expo Router routes ONLY
+    _layout.tsx                   # Providers: fonts, HeroUI, QueryClient (persisted), AuthProvider
+    (auth)/
+      _layout.tsx                 # Stack, no header
+      login.tsx
+      register.tsx
+    (app)/
+      _layout.tsx                 # Stack: tabs + artwork detail
+      (tabs)/
+        _layout.tsx               # Bottom tab bar
+        index.tsx                 # Home
+        saved.tsx                 # Saved
+        profile.tsx               # Profile
+      artwork/
+        [id].tsx                  # Art View (id = Wikidata QID, e.g. Q12418)
   features/
     auth/                         # login, register, session, AuthProvider
     home/                         # artist of the day, adaptive header, search, movement filter
@@ -152,8 +151,8 @@ src/
       movements.ts                # curated art movement list
     utils/                        # imageUrl(), searchTokens(), artistOfTheDay(), formatYear()
     types/                        # global types
+  global.css                      # Uniwind + Tailwind v4 theme tokens, HeroUI theme overrides
 
-global.css                        # Uniwind + Tailwind v4 theme tokens, HeroUI theme overrides
 firestore.rules                   # Security Rules (checked into the repo)
 firestore.indexes.json            # Composite indexes (checked into the repo)
 ```
@@ -257,7 +256,7 @@ Pinterest-inspired: white surfaces, near-black bold type, one red accent used sp
 
 ### 4.2 Color Palette
 
-Light theme only. Values approximate Pinterest's palette. Tokens are defined once in `global.css` (Section 4.9); component code references tokens, never raw hex values.
+Light theme only. Values approximate Pinterest's palette. Tokens are defined once in `src/global.css` (Section 4.9); component code references tokens, never raw hex values.
 
 #### Core
 
@@ -400,7 +399,7 @@ No shadows on images, cards, buttons, text, or icons.
 
 ### 4.9 Theming Implementation
 
-Uniwind uses Tailwind CSS v4, which is configured **in CSS**, not in `tailwind.config.js`. All tokens from Sections 4.2–4.6 are declared once in `global.css` as theme variables, and HeroUI Native's theme variables are overridden in the same file so its components inherit the palette (accent color, surfaces, radii, font families).
+Uniwind uses Tailwind CSS v4, which is configured **in CSS**, not in `tailwind.config.js`. All tokens from Sections 4.2–4.6 are declared once in `src/global.css` as theme variables, and HeroUI Native's theme variables are overridden in the same file so its components inherit the palette (accent color, surfaces, radii, font families).
 
 Rules:
 
