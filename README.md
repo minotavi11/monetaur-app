@@ -94,9 +94,9 @@ pnpm dlx firebase-tools deploy --only firestore:rules,firestore:indexes
 
 **Project docs**
 
-| Document                                    | Contents                                                                    |
-| ------------------------------------------- | --------------------------------------------------------------------------- |
-| [Technical Documentation](documentation.md) | Screen specs, design system, Firestore data model, Wikidata queries, states |
+| Document                                                  | Contents                                                                    |
+| --------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [Technical Documentation](documentation/documentation.md) | Screen specs, design system, Firestore data model, Wikidata queries, states |
 
 **Stack docs**
 

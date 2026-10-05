@@ -255,6 +255,102 @@ export default function RootLayout() {
 }
 ```
 
+## 12. Firebase
+
+**Firebase console** (project `monetaur-mobile-app`)
+
+- Authentication → **Get started** → Sign-in method → enable **Email/Password**
+- Firestore Database → create in **production mode** (region `eur3`)
+- Project settings → register a **Web** app (`</>`) → copy the config
+
+```bash
+pnpm exec expo install firebase
+```
+
+**`.gitignore`** → add:
+
+```
+.env
+```
+
+**`.env`** (not committed) / **`.env.example`** (committed, same keys with empty values)
+
+```
+EXPO_PUBLIC_FIREBASE_API_KEY=...
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=...
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=...
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=...
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
+EXPO_PUBLIC_FIREBASE_APP_ID=...
+```
+
+**`src/shared/services/firebase.ts`**
+
+```ts
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { initializeApp } from "firebase/app";
+import { initializeAuth, type Persistence } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+
+const app = initializeApp({
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
+});
+// The React Native build of firebase/auth exports this at runtime,
+// but the package's TypeScript types come from the web build.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { getReactNativePersistence } = require("firebase/auth") as {
+  getReactNativePersistence: (storage: typeof AsyncStorage) => Persistence;
+};
+export const auth = initializeAuth(app, {
+  persistence: getReactNativePersistence(AsyncStorage),
+});
+export const db = getFirestore(app);
+```
+
+**Firebase CLI**
+
+```bash
+pnpm dlx firebase-tools login
+pnpm dlx firebase-tools init firestore   # creates the 4 files below
+```
+
+- `.firebaserc` → links the project (`"default": "monetaur-mobile-app"`)
+- `firebase.json` → points to the rules and indexes files
+
+**`firestore.rules`**
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /savedArtworks/{artworkId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+  }
+}
+```
+
+**`firestore.indexes.json`** (3 composite indexes on `savedArtworks`)
+
+| Fields                                                    |
+| --------------------------------------------------------- |
+| `movementId` ASC, `savedAt` DESC                          |
+| `searchTokens` CONTAINS, `savedAt` DESC                   |
+| `movementId` ASC, `searchTokens` CONTAINS, `savedAt` DESC |
+
+```bash
+pnpm dlx firebase-tools deploy --only firestore:rules,firestore:indexes
+```
+
 ## Checks
 
 ```bash
