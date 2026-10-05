@@ -7,7 +7,10 @@
 | **Document Type** | Technical Documentation                                   |
 | **Audience**      | Developer, AI design and prototyping tools (e.g. Lovable) |
 | **Status**        | Source of truth for v1 implementation and Hi-Fi design    |
-| **Date**          | 2026-09-29                                                |
+| **Date**          | 2026-10-05                                                |
+
+> **Precedence.** Visual details: `ui-spec.md` wins. Behavior, data and stack: this document wins.
+> Section numbers are stable; issues reference them, so sections are edited in place and never renumbered.
 
 ---
 
@@ -81,36 +84,36 @@ Both share the same colors, typography, and components, so the app reads as one 
 | pnpm            | 10       | Package manager                                              |
 | Target platform | Android  | Tested in Expo Go on a physical device and/or emulator       |
 
-**Package manager: pnpm.** All Expo-aware packages are installed with `pnpm expo install <package>` so versions match SDK 57. The project starts from the default Expo template (reset to a blank app); HeroUI Native, Uniwind, and their peer dependencies are added manually.
+**Package manager: pnpm.** All Expo-aware packages are installed with `pnpm exec expo install <package>` so versions match SDK 57. The project starts from the default Expo template (reset to a blank app); HeroUI Native, Uniwind, and their peer dependencies are added manually.
 
 ### 2.2 Stack Decisions
 
-| Concern              | Choice                                                          | Reason                                                                                         |
-| -------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Mobile framework     | Expo (React Native)                                             | Prior experience; Expo Go removes native build setup                                           |
-| Routing              | Expo Router (file-based, typed routes)                          | Built into Expo; tabs + stack with protected routes                                            |
-| Language             | TypeScript (strict)                                             | Type safety; types inferred from Zod schemas                                                   |
-| Component library    | HeroUI Native                                                   | Polished, accessible components; officially supports Expo 57 and Uniwind                       |
-| Styling              | Uniwind (Tailwind CSS v4 for React Native)                      | Utility classes; the styling layer HeroUI Native is built on                                   |
-| Icons                | `lucide-react-native`                                           | Clean line icons matching the Pinterest style; uses `react-native-svg` (already a HeroUI peer) |
-| Fonts                | Inter via `@expo-google-fonts/inter` + `expo-font`              | Closest free alternative to Pinterest's proprietary typeface                                   |
-| Images               | `expo-image`                                                    | Memory + disk caching; `onLoad` exposes image dimensions for masonry                           |
-| Lists                | `@shopify/flash-list` (v2)                                      | Smooth image-heavy lists, infinite scroll, masonry support                                     |
-| Animations, gestures | `react-native-reanimated`, `react-native-gesture-handler`       | HeroUI peers; also used for the collapsing header and double-tap heart                         |
-| Safe areas           | `react-native-safe-area-context`                                | HeroUI peer; status and navigation bar insets                                                  |
-| Server state / cache | TanStack Query (v5)                                             | Caching, loading/error states, infinite queries for Wikidata and Firestore reads               |
-| Cache persistence    | `@tanstack/react-query-persist-client` + AsyncStorage persister | Previously viewed Wikidata content survives app restarts                                       |
-| Local storage        | `@react-native-async-storage/async-storage`                     | Query cache persistence + Firebase Auth session persistence; works in Expo Go                  |
-| Forms                | TanStack Form (v1)                                              | Headless, type-safe field state; accepts Zod schemas directly (Standard Schema)                |
-| Schema validation    | Zod (v4)                                                        | One source of truth for form rules and external API response shapes                            |
-| Auth                 | Firebase Authentication (email/password)                        | Managed auth, reauthentication, account deletion; free                                         |
-| Database             | Cloud Firestore                                                 | NoSQL document store for users and saved artworks; cursor pagination; free                     |
-| Artwork data         | Wikidata SPARQL endpoint + `wbsearchentities` API               | Free, keyless, aggregates artworks across museums                                              |
-| Artwork images       | Wikimedia Commons (`Special:FilePath`)                          | Hosts the images Wikidata links to, resizable via `?width=`                                    |
-| Avatars              | DiceBear HTTP API                                               | Generated avatars from a seed; no uploads, no Cloud Storage                                    |
-| Global state         | None                                                            | Server state lives in TanStack Query; auth in a small React context; the rest is local state   |
-| Theme                | Light only                                                      | Dark theme deferred                                                                            |
-| Localization         | English only                                                    | i18n deferred                                                                                  |
+| Concern              | Choice                                                                                                                            | Reason                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Mobile framework     | Expo (React Native)                                                                                                               | Prior experience; Expo Go removes native build setup                                           |
+| Routing              | Expo Router (file-based, typed routes)                                                                                            | Built into Expo; tabs + stack with protected routes                                            |
+| Language             | TypeScript (strict)                                                                                                               | Type safety; types inferred from Zod schemas                                                   |
+| Component library    | HeroUI Native                                                                                                                     | Polished, accessible components; officially supports Expo 57 and Uniwind                       |
+| Styling              | Uniwind (Tailwind CSS v4 for React Native)                                                                                        | Utility classes; the styling layer HeroUI Native is built on                                   |
+| Icons                | `lucide-react-native`                                                                                                             | Clean line icons matching the Pinterest style; uses `react-native-svg` (already a HeroUI peer) |
+| Fonts                | Inter via `@expo-google-fonts/inter` + `expo-font`; Instrument Serif Italic (logo only) via `@expo-google-fonts/instrument-serif` | Closest free alternative to Pinterest's proprietary typeface                                   |
+| Images               | `expo-image`                                                                                                                      | Memory + disk caching; `onLoad` exposes image dimensions for masonry                           |
+| Lists                | `@shopify/flash-list` (v2)                                                                                                        | Smooth image-heavy lists, infinite scroll, masonry support                                     |
+| Animations, gestures | `react-native-reanimated`, `react-native-gesture-handler`                                                                         | HeroUI peers; also used for the collapsing header and double-tap heart                         |
+| Safe areas           | `react-native-safe-area-context`                                                                                                  | HeroUI peer; status and navigation bar insets                                                  |
+| Server state / cache | TanStack Query (v5)                                                                                                               | Caching, loading/error states, infinite queries for Wikidata and Firestore reads               |
+| Cache persistence    | `@tanstack/react-query-persist-client` + AsyncStorage persister                                                                   | Previously viewed Wikidata content survives app restarts                                       |
+| Local storage        | `@react-native-async-storage/async-storage`                                                                                       | Query cache persistence + Firebase Auth session persistence; works in Expo Go                  |
+| Forms                | TanStack Form (v1)                                                                                                                | Headless, type-safe field state; accepts Zod schemas directly (Standard Schema)                |
+| Schema validation    | Zod (v4)                                                                                                                          | One source of truth for form rules and external API response shapes                            |
+| Auth                 | Firebase Authentication (email/password)                                                                                          | Managed auth, reauthentication, account deletion; free                                         |
+| Database             | Cloud Firestore                                                                                                                   | NoSQL document store for users and saved artworks; cursor pagination; free                     |
+| Artwork data         | Wikidata SPARQL endpoint + `wbsearchentities` API                                                                                 | Free, keyless, aggregates artworks across museums                                              |
+| Artwork images       | Wikimedia Commons (`Special:FilePath`)                                                                                            | Hosts the images Wikidata links to, resizable via `?width=`                                    |
+| Avatars              | DiceBear HTTP API                                                                                                                 | Generated avatars from a seed; no uploads, no Cloud Storage                                    |
+| Global state         | None                                                                                                                              | Server state lives in TanStack Query; auth in a small React context; the rest is local state   |
+| Theme                | Light only                                                                                                                        | Dark theme deferred                                                                            |
+| Localization         | English only                                                                                                                      | i18n deferred                                                                                  |
 
 ### 2.3 Folder Structure
 
@@ -151,7 +154,8 @@ src/
       movements.ts                # curated art movement list
     utils/                        # imageUrl(), searchTokens(), artistOfTheDay(), formatYear()
     types/                        # global types
-  global.css                      # Uniwind + Tailwind v4 theme tokens, HeroUI theme overrides
+  global.css                      # Uniwind + Tailwind v4 entry file (imports theme.css after HeroUI)
+  theme.css                       # Design tokens, HeroUI overrides, typo-* utilities
 
 firestore.rules                   # Security Rules (checked into the repo)
 firestore.indexes.json            # Composite indexes (checked into the repo)
@@ -186,7 +190,7 @@ The root layout subscribes to Firebase `onAuthStateChanged` through an `AuthProv
 **Stack screen over the tabs** — **Art View** (`/artwork/[id]`)
 
 - Pushed on top of the tab bar (tab bar hidden).
-- Floating round back button over the image.
+- 56px top bar with a back button and the `Logo` (Section 7.5). No floating button over the image.
 
 ### 3.3 Bottom Tab Bar
 
@@ -196,8 +200,8 @@ The root layout subscribes to Firebase `onAuthStateChanged` through an `AuthProv
 | Saved   | `Heart`                | none  | `/saved`   |
 | Profile | User's DiceBear avatar | none  | `/profile` |
 
-- **Active:** icon filled (`fill="currentColor"`), `text-primary` color. For Profile, the avatar gets a 2px `text-primary` ring.
-- **Inactive:** outline icon, `text-secondary` color. Avatar without ring.
+- **Active:** icon filled (`fill="currentColor"`; the `House` needs a small custom treatment so its door cut-out stays white), `foreground` color. For Profile, the avatar gets a 2px `foreground` ring with a 2px `background` gap.
+- **Inactive:** outline icon, `muted` color. Avatar without ring.
 - Bar background `background`, no top border, no shadow. Icon size 24. Bar height 56 + bottom safe-area inset.
 - Home is the default tab after login.
 
@@ -256,19 +260,21 @@ Pinterest-inspired: white surfaces, near-black bold type, one red accent used sp
 
 ### 4.2 Color Palette
 
-Light theme only. Values approximate Pinterest's palette. Tokens are defined once in `src/global.css` (Section 4.9); component code references tokens, never raw hex values.
+Light theme only. Values approximate Pinterest's palette. Tokens are defined once in `src/theme.css` (Section 4.9); component code references tokens, never raw hex values.
 
 #### Core
 
-| Token             | Hex       | Use                                                                  |
-| ----------------- | --------- | -------------------------------------------------------------------- |
-| `background`      | `#FFFFFF` | All screen backgrounds, tab bar, sheets                              |
-| `surface`         | `#EFEFEF` | Search bar, inputs, secondary buttons, skeletons, image placeholders |
-| `surface-pressed` | `#E2E2E2` | Pressed state of `surface` elements, pressed list rows               |
-| `border`          | `#E9E9E9` | Hairline dividers between settings rows                              |
-| `text-primary`    | `#111111` | Titles, body text, active icons                                      |
-| `text-secondary`  | `#767676` | Artist names, years, captions, placeholders, inactive icons          |
-| `text-inverse`    | `#FFFFFF` | Text on accent fills and on toasts                                   |
+| Token               | Hex       | Use                                                                  |
+| ------------------- | --------- | -------------------------------------------------------------------- |
+| `background`        | `#FFFFFF` | All screen backgrounds, tab bar, sheets                              |
+| `default`           | `#EFEFEF` | Search bar, inputs, secondary buttons, skeletons, image placeholders |
+| `default-pressed`   | `#E2E2E2` | Pressed state of `default` elements, pressed list rows               |
+| `border`            | `#E9E9E9` | Hairline dividers between settings rows                              |
+| `foreground`        | `#111111` | Titles, body text, active icons                                      |
+| `muted`             | `#767676` | Artist names, years, captions, placeholders, inactive icons          |
+| `accent-foreground` | `#FFFFFF` | Text on accent fills and on toasts                                   |
+
+> **Class names.** Tokens use HeroUI's vocabulary so its components pick up the palette automatically. Earlier drafts called them `surface`, `surface-pressed`, `text-primary`, `text-secondary` and `text-inverse`; the real classes are `bg-default`, `bg-default-pressed`, `text-foreground`, `text-muted` and `text-accent-foreground` (prefix `bg-`, `text-` or `border-`). See `theming-guide.md` §4.
 
 #### Accent
 
@@ -290,20 +296,29 @@ The accent is used **only** for primary buttons, the filled ♥, and destructive
 
 ### 4.3 Typography
 
-Single family: **Inter** (Google Fonts, free), loaded with `@expo-google-fonts/inter`. Weights loaded: 400, 600, 700, 800.
+UI text uses a single family: **Inter** (Google Fonts, free), loaded with `@expo-google-fonts/inter`. Weights loaded: 400, 600, 700, 800. The logo alone uses a second family, **Instrument Serif Italic** (see below).
 
 On Android, `fontWeight` does not select a different font file for custom fonts, so each weight is a **separate font family** (`Inter_400Regular`, `Inter_600SemiBold`, `Inter_700Bold`, `Inter_800ExtraBold`). Typography tokens map to font families, not to `fontWeight`.
 
-| Token            | Size / Line | Family / Weight     | Letter spacing | Use                                                      |
-| ---------------- | ----------- | ------------------- | -------------- | -------------------------------------------------------- |
-| `display`        | 28 / 34     | Inter 800 ExtraBold | -0.5           | Artist of the Day name, screen titles, Profile username  |
-| `title`          | 20 / 26     | Inter 700 Bold      | -0.3           | Art View artwork title                                   |
-| `subtitle`       | 16 / 22     | Inter 600 SemiBold  | 0              | Feed card title, section headers, settings row labels    |
-| `button`         | 16 / 20     | Inter 700 Bold      | 0              | All button labels                                        |
-| `body`           | 14 / 20     | Inter 400 Regular   | 0              | Art View values, sheet descriptions, input text          |
-| `body-strong`    | 14 / 20     | Inter 600 SemiBold  | 0              | Art View artist name, movement rows in the picker        |
-| `caption`        | 12 / 16     | Inter 400 Regular   | 0              | "Artist · Year" under artworks, helper text, error text  |
-| `caption-strong` | 12 / 16     | Inter 600 SemiBold  | 0              | "Artist of the Day" label, masonry titles, detail labels |
+| Token            | Size / Line | Family / Weight     | Letter spacing | Use                                                                      |
+| ---------------- | ----------- | ------------------- | -------------- | ------------------------------------------------------------------------ |
+| `display`        | 28 / 34     | Inter 800 ExtraBold | -0.5           | Artist of the Day name, screen titles, Profile username                  |
+| `title`          | 20 / 26     | Inter 700 Bold      | -0.3           | Section titles, sheet titles, empty-state titles, Art View artwork title |
+| `subtitle`       | 16 / 22     | Inter 600 SemiBold  | 0              | Feed card title                                                          |
+| `button`         | 16 / 20     | Inter 700 Bold      | 0              | All button labels                                                        |
+| `body`           | 14 / 20     | Inter 400 Regular   | 0              | Art View values, sheet descriptions, input text, movement names          |
+| `body-strong`    | 14 / 20     | Inter 600 SemiBold  | 0              | Art View artist name, artist rows, settings rows, selected movement      |
+| `caption`        | 12 / 16     | Inter 400 Regular   | 0              | "Artist · Year" under artworks, helper text, error text                  |
+| `caption-strong` | 12 / 16     | Inter 600 SemiBold  | 0              | "Artist of the Day" label, masonry titles, detail labels                 |
+
+Uppercase screen labels ("ARTIST OF THE DAY", "MOVEMENT", "SEARCH") use `caption-strong` with +0.6 letter spacing.
+
+**Logo font: Instrument Serif Italic** (`@expo-google-fonts/instrument-serif`, italic weight; exact export name confirmed in B1-01). Used only for the "Monetaur" wordmark through the `Logo` component, never for UI text.
+
+| Placement             | Size / line | Letter spacing | Oversized "M"              |
+| --------------------- | ----------- | -------------- | -------------------------- |
+| Login and Login-error | 48 / 52     | -0.6           | 58 sp, letter spacing -1.5 |
+| Art View top bar      | 30 / 34     | -0.4           | 36 sp, letter spacing -1   |
 
 Numerals: proportional; no tabular figures needed.
 
@@ -325,7 +340,9 @@ Numerals: proportional; no tabular figures needed.
 - Vertical rhythm between content blocks: `6` (24px).
 - Between feed cards: `8` (32px).
 - Between image and its caption: `2` (8px).
-- Masonry gutter (horizontal and vertical): `2` (8px).
+- Masonry column gutter: `2` (8px). Vertical gap between pins: `4` (16px).
+- Between form fields: `4` (16px). Label → input and input → helper/error text: `1` (4px).
+- Between header, search bar and content on Home and Saved: `6` (24px).
 
 ### 4.5 Radii
 
@@ -340,10 +357,10 @@ Numerals: proportional; no tabular figures needed.
 
 Flat by default. Only two levels:
 
-| Token      | Definition                      | Use                                                               |
-| ---------- | ------------------------------- | ----------------------------------------------------------------- |
-| `flat`     | none                            | Everything by default                                             |
-| `floating` | `0 2px 8px rgba(0, 0, 0, 0.12)` | Floating back button over images, toasts, collapsed sticky header |
+| Token      | Definition                      | Use                                                       |
+| ---------- | ------------------------------- | --------------------------------------------------------- |
+| `flat`     | none                            | Everything by default                                     |
+| `floating` | `0 2px 8px rgba(0, 0, 0, 0.12)` | Toasts and the pinned (sticky) search strip. Nothing else |
 
 No shadows on images, cards, buttons, text, or icons.
 
@@ -375,7 +392,7 @@ No shadows on images, cards, buttons, text, or icons.
 | Empty saved                   | `Heart`                             |
 | No search results             | `SearchX`                           |
 | Generic error                 | `CircleAlert`                       |
-| No connection                 | `WifiOff`                           |
+| No connection                 | `CloudOff`                          |
 | Missing artwork image         | `ImageOff`                          |
 
 ### 4.8 Component Strategy
@@ -384,7 +401,7 @@ No shadows on images, cards, buttons, text, or icons.
 
 - `Button` — primary (accent), secondary (surface), ghost variants
 - `TextField` / `InputGroup` — form inputs with start/end icons
-- `Typography` — all text, mapped to the tokens in Section 4.3
+- `Text` (React Native) with the `typo-*` utilities (Section 4.3, theming guide §5) — all text. Earlier drafts named a HeroUI `Typography` component; B1-01 verifies the real HeroUI component names
 - `Avatar` — profile and tab bar avatar
 - `BottomSheet` — movements picker, change password, delete account
 - `Toast` — transient confirmations
@@ -399,13 +416,13 @@ No shadows on images, cards, buttons, text, or icons.
 
 ### 4.9 Theming Implementation
 
-Uniwind uses Tailwind CSS v4, which is configured **in CSS**, not in `tailwind.config.js`. All tokens from Sections 4.2–4.6 are declared once in `src/global.css` as theme variables, and HeroUI Native's theme variables are overridden in the same file so its components inherit the palette (accent color, surfaces, radii, font families).
+Uniwind uses Tailwind CSS v4, which is configured **in CSS**, not in `tailwind.config.js`. All tokens from Sections 4.2–4.6 are declared once in `src/theme.css` as theme variables (`src/global.css` imports it after HeroUI so it wins), and HeroUI Native's theme variables are overridden in the same file so its components inherit the palette (accent color, surfaces, radii, font families).
 
 Rules:
 
-- Components reference tokens via Uniwind classes (`bg-surface`, `text-secondary`, `rounded-md`), never raw hex values.
+- Components reference tokens via Uniwind classes (`bg-default`, `text-muted`, `rounded-md`), never raw hex values.
 - No platform-prefixed classes (`ios:`, `android:`). The app targets Android only.
-- The four Inter families are registered as font tokens (`font-regular`, `font-semibold`, `font-bold`, `font-extrabold`) and used through the typography tokens.
+- The four Inter families are registered as `font-inter-*` tokens (`font-inter-regular`, `font-inter-semibold`, `font-inter-bold`, `font-inter-extrabold`; the prefix avoids a clash with Tailwind's `font-bold`) and used through the `typo-*` utilities. Instrument Serif Italic is registered as `font-logo`. B1-01 confirms the names against `theme.css`.
 
 ---
 
@@ -439,20 +456,20 @@ Document ID = Firebase Auth `uid`. Created immediately after `createUserWithEmai
 
 Document ID = the artwork's Wikidata QID (e.g. `Q12418`), which prevents duplicates and makes "is saved?" a direct lookup.
 
-| Field          | Type           | Notes                                                                    |
-| -------------- | -------------- | ------------------------------------------------------------------------ |
-| `artworkId`    | string         | Wikidata QID                                                             |
-| `title`        | string         | English label at save time                                               |
-| `artistId`     | string \| null | Creator QID                                                              |
-| `artistName`   | string \| null | Creator English label                                                    |
-| `movementId`   | string \| null | Primary movement QID (artwork's own, else creator's); used for filtering |
-| `movementName` | string \| null | Movement English label                                                   |
-| `year`         | number \| null | Year from inception date                                                 |
-| `imageUrl`     | string         | Commons `Special:FilePath` URL without width parameter                   |
-| `imageWidth`   | number         | Captured from `expo-image` `onLoad` at save time                         |
-| `imageHeight`  | number         | Captured from `expo-image` `onLoad` at save time                         |
-| `searchTokens` | string[]       | Lowercase prefixes of title and artist words (Section 5.5)               |
-| `savedAt`      | timestamp      | `serverTimestamp()`                                                      |
+| Field          | Type           | Notes                                                                                                                                                                        |
+| -------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `artworkId`    | string         | Wikidata QID                                                                                                                                                                 |
+| `title`        | string         | English label at save time                                                                                                                                                   |
+| `artistId`     | string \| null | Creator QID                                                                                                                                                                  |
+| `artistName`   | string \| null | Creator English label                                                                                                                                                        |
+| `movementId`   | string \| null | First of the artwork's movements, then the creator's, that is in the curated list (`movements.ts`); otherwise `null`. Resolved at tap time (Section 6.9); used for filtering |
+| `movementName` | string \| null | Movement English label                                                                                                                                                       |
+| `year`         | number \| null | Year from inception date                                                                                                                                                     |
+| `imageUrl`     | string         | Commons `Special:FilePath` URL without width parameter                                                                                                                       |
+| `imageWidth`   | number         | Captured from `expo-image` `onLoad` at save time                                                                                                                             |
+| `imageHeight`  | number         | Captured from `expo-image` `onLoad` at save time                                                                                                                             |
+| `searchTokens` | string[]       | Lowercase prefixes of title and artist words (Section 5.5)                                                                                                                   |
+| `savedAt`      | timestamp      | `serverTimestamp()`; `null` in the local cache until the server confirms the write                                                                                           |
 
 Saving is only possible where the image has loaded (feed card, Art View), so `imageWidth` and `imageHeight` are always known. The masonry layout therefore knows every aspect ratio in advance and never shifts while loading.
 
@@ -491,13 +508,13 @@ Page size: **20**. Implemented with TanStack Query `useInfiniteQuery`, using the
 
 ### 5.6 Composite Indexes (`firestore.indexes.json`)
 
-| Collection      | Fields                                                          |
-| --------------- | --------------------------------------------------------------- |
-| `savedArtworks` | `movementId` ASC, `savedAt` DESC                                |
-| `savedArtworks` | `searchTokens` ARRAY_CONTAINS, `savedAt` DESC                   |
-| `savedArtworks` | `movementId` ASC, `searchTokens` ARRAY_CONTAINS, `savedAt` DESC |
+| Collection      | Fields                                                    |
+| --------------- | --------------------------------------------------------- |
+| `savedArtworks` | `movementId` ASC, `savedAt` DESC                          |
+| `savedArtworks` | `searchTokens` CONTAINS, `savedAt` DESC                   |
+| `savedArtworks` | `movementId` ASC, `searchTokens` CONTAINS, `savedAt` DESC |
 
-If an index is missing, Firestore returns an error containing a direct link to create it.
+In `firestore.indexes.json` the array field is written as `"arrayConfig": "CONTAINS"`. If an index is missing, Firestore returns an error containing a direct link to create it.
 
 ### 5.7 Security Rules (`firestore.rules`)
 
@@ -529,7 +546,7 @@ Order matters: once the Auth account is deleted, Security Rules block access to 
 5. `queryClient.clear()` and remove the persisted query cache from AsyncStorage.
 6. Route to `/login` and show the toast "Your account was deleted."
 
-If step 4 fails after data deletion, the user stays logged in with an empty collection and can retry. On any login where `users/{uid}` is missing, a fresh user document is recreated.
+If step 4 fails after data deletion, the user stays logged in with an empty collection and can retry. On any login where `users/{uid}` is missing, a fresh user document is recreated: `username` = the email's local part sanitized to the username rules (3–20 characters, padded if too short), a new random avatar seed, `savedIds: []`.
 
 ---
 
@@ -572,9 +589,9 @@ The same header is passed to `expo-image` through `source.headers` for Commons i
 
 ### 6.3 Curated Local Data
 
-**`src/shared/data/artists.ts`** — around 30 artists for Artist of the Day, mixing painters and sculptors across eras. Each entry: `id` (QID), `name`, `birthYear`, `deathYear`, `movementName`, `occupation` (`painter` | `sculptor`). Stored locally so the Home header renders instantly with no query.
+**`src/shared/data/artists.ts`** — around 30 artists for Artist of the Day, mixing painters and sculptors across eras. Each entry: `id` (QID), `name`, `birthYear`, `deathYear`, `movementId` (QID, must exist in `movements.ts`), `movementName`, `occupations` (array of `painter` | `sculptor`). Stored locally so the Home header renders instantly with no query.
 
-**`src/shared/data/movements.ts`** — 10–12 movements for the picker. Each entry: `id` (QID), `name`. Proposed list: Renaissance, Mannerism, Baroque, Rococo, Neoclassicism, Romanticism, Realism, Impressionism, Post-Impressionism, Symbolism, Art Nouveau, Cubism. QIDs are looked up and verified in the Wikidata Query Service before build.
+**`src/shared/data/movements.ts`** — 10–12 movements for the picker. Each entry: `id` (QID), `name`, `startYear`, `endYear` (approximate; shown as "1600–1750" in the picker and "c. 1600–1750" in the Movement header). No region. Proposed list: Renaissance, Mannerism, Baroque, Rococo, Neoclassicism, Romanticism, Realism, Impressionism, Post-Impressionism, Symbolism, Art Nouveau, Cubism. QIDs are looked up and verified in the Wikidata Query Service before build.
 
 ### 6.4 Artist of the Day
 
@@ -593,7 +610,8 @@ All list queries require an image, restrict to paintings and sculptures, collaps
 
 ```sparql
 SELECT ?work (SAMPLE(?workLabel) AS ?title) (SAMPLE(?image) AS ?img)
-       (SAMPLE(?date) AS ?inception) (SAMPLE(?creatorLabel) AS ?artist)
+       (SAMPLE(?date) AS ?inception) (SAMPLE(?creator) AS ?artistId)
+       (SAMPLE(?creatorLabel) AS ?artist)
 WHERE {
   VALUES ?creator { wd:Q296 }
   VALUES ?type { wd:Q3305213 wd:Q860861 }
@@ -632,7 +650,7 @@ LIMIT 20 OFFSET 0
 ```sparql
 SELECT ?workLabel ?creator ?creatorLabel ?date ?image
        (GROUP_CONCAT(DISTINCT ?movementLabel; separator=", ") AS ?movements)
-       (SAMPLE(?movementId) AS ?primaryMovementId)
+       (GROUP_CONCAT(DISTINCT STR(?movementId); separator=",") AS ?movementIds)
        (GROUP_CONCAT(DISTINCT ?genreLabel; separator=", ") AS ?genres)
        (GROUP_CONCAT(DISTINCT ?materialLabel; separator=", ") AS ?materials)
        (GROUP_CONCAT(DISTINCT ?collectionLabel; separator=", ") AS ?collections)
@@ -650,6 +668,8 @@ WHERE {
 GROUP BY ?workLabel ?creator ?creatorLabel ?date ?image
 ```
 
+Both list queries return `?artistId`. The detail query joins several optional values and `GROUP_CONCAT`s, so it can return more than one row for the same artwork (for example several creators); the row schema merges rows by artwork QID. `?movementIds` holds every movement QID of the artwork; the app keeps the ones present in `movements.ts` as `movementIds`.
+
 If the artwork has no movement, the Art View falls back to the creator's movement (a second small query, or the curated artist entry when available).
 
 ### 6.6 Search Flow
@@ -662,7 +682,7 @@ SPARQL is too slow for search-as-you-type, so search uses two steps:
    - **Artworks:** items with `P170` (creator) and `P18` (image). Returns the same fields as a feed item.
    - Anything else is discarded.
 
-Artists render first as rows; artworks render below as feed cards. No pagination in search results (20 candidates maximum).
+Artists render first as rows; artworks render below as feed cards. No pagination in search results (20 candidates maximum). Search is live: it starts as the user types (debounced, 2+ characters, no submit), and a pending request is cancelled when the input changes.
 
 ### 6.7 Image URLs
 
@@ -675,7 +695,7 @@ Artists render first as rows; artworks render below as feed cards. No pagination
 | Feed card          | 800   |
 | Art View           | 1200  |
 
-`expo-image` uses `cachePolicy="memory-disk"`, `contentFit="contain"`, and a `surface` placeholder. Aspect ratio for feed and Art View comes from the `onLoad` event; before load, a 4:5 placeholder is shown.
+`expo-image` uses `cachePolicy="memory-disk"`, `contentFit="contain"`, and a `default` placeholder. Aspect ratio for feed and Art View comes from the `onLoad` event; before load, a 4:5 placeholder is shown.
 
 ### 6.8 Caching (TanStack Query)
 
@@ -692,6 +712,28 @@ Artists render first as rows; artworks render below as feed cards. No pagination
 - Retries: 2 for Wikidata (SPARQL can time out), 1 for Firestore.
 - When opening the Art View from a feed card, the card's data seeds `["artwork", id]` as `placeholderData`, so the image, title, and artist render instantly while details load.
 
+### 6.9 Resolving `movementId` for a Saved Artwork
+
+Saved filtering needs one curated movement ID per saved artwork. It is resolved **when the user taps save**, from the best source available at that moment (no background enrichment, no extra write):
+
+1. **Art View (details loaded):** the first entry of `ArtworkDetail.movementIds` that is in `movements.ts`. If none, the creator's `movementId` from `artists.ts` when the creator is a curated artist.
+2. **List context:** the selected movement on Home (Movement mode), or the curated artist's `movementId` (Artist of the Day and Artist modes). In search results, a curated artist is matched by `artistId`.
+3. Otherwise `null`.
+
+Only curated movements are stored. An artwork saved with `null` still appears in the unfiltered Saved list and in search, but not under a movement filter.
+
+### 6.10 Formatting Helpers
+
+Located in `src/shared/utils/`.
+
+| Helper                            | Result                                                                             |
+| --------------------------------- | ---------------------------------------------------------------------------------- |
+| `formatYear(1872)`                | `"1872"`; negative years `"500 BCE"`; `null` → `""`                                |
+| `formatLifespan(1840, 1926)`      | `"1840–1926"`; only a birth year → `"b. 1840"`; neither → `""`                     |
+| `formatMovementRange(1600, 1750)` | `"c. 1600–1750"` (Movement header); the picker shows the plain range `"1600–1750"` |
+
+The "c." (circa) prefix is **not** supported on artwork years in v1: the simple `wdt:P571` value loses date precision, so years in the app are plain (the design's "c. 1665" samples are illustrative).
+
 ---
 
 ## 7. Screen Specifications
@@ -706,17 +748,17 @@ Every screen, sheet, and state in v1, in the order a new user encounters them.
 
 **Layout (top to bottom):**
 
-1. Status bar safe area + `12` (48px) top spacing.
-2. **App name** "Monetaur" (`display`, `text-primary`, centered).
-3. **Tagline** (`body`, `text-secondary`, centered): "Your personal art gallery".
-4. Vertical spacing `8`.
+1. Content is **vertically centered** between the safe-area insets, with `4` (16px) side padding.
+2. **Logo** "Monetaur" (`Logo` component, Instrument Serif Italic 48 / 52, centered).
+3. **Tagline** (`body`, `muted`, centered, `1` (4px) below the logo): "Your personal art gallery".
+4. Vertical spacing `8` (32px).
 5. **Form** (stacked, `4` between fields):
    - **Email** — label "Email", `keyboardType="email-address"`, `autoCapitalize="none"`, `autoComplete="email"`.
    - **Password** — label "Password", secure entry with `Eye` / `EyeOff` toggle.
-6. Form-level error line (Section 8.2), shown above the button when present.
+6. Form-level error line (Section 8.2), shown above the button when present. Wrong credentials are not shown here: they appear under the password field (Section 9.3).
 7. Vertical spacing `6`.
 8. **Primary button** "Log in" (full width).
-9. Vertical spacing `4`.
+9. Vertical spacing `6` (24px).
 10. Centered `body` text: "Don't have an account? **Sign up**" — "Sign up" (`body-strong`) routes to `/register`.
 
 **States:** loading (button spinner, fields disabled); errors per Section 9.3.
@@ -730,9 +772,9 @@ Every screen, sheet, and state in v1, in the order a new user encounters them.
 **Layout (top to bottom):**
 
 1. Status bar safe area. `ChevronLeft` back button (top-left, 24px) → Login.
-2. Vertical spacing `6`.
+2. Vertical spacing `2` (8px).
 3. **Title** (`display`): "Create your account".
-4. Vertical spacing `8`.
+4. Vertical spacing `6` (24px).
 5. **Form** (stacked, `4` between fields):
    - **Username** — helper text "3–20 characters: letters, numbers, \_ and .".
    - **Email**.
@@ -741,7 +783,7 @@ Every screen, sheet, and state in v1, in the order a new user encounters them.
 6. Form-level error line.
 7. Vertical spacing `6`.
 8. **Primary button** "Create account".
-9. Vertical spacing `4`.
+9. Vertical spacing `6` (24px).
 10. Centered text: "Already have an account? **Log in**" → `/login`.
 
 **On success:** creates the Auth account and `users/{uid}` document (Section 5.4), then routes to Home. No email verification in v1.
@@ -755,29 +797,29 @@ Every screen, sheet, and state in v1, in the order a new user encounters them.
 **Layout (top to bottom):**
 
 1. Status bar safe area.
-2. **Adaptive header** (`AdaptiveHeader`, padded `4` horizontal, `4` top, `3` bottom). Content depends on the Home mode (see mode table below).
-3. **Search bar** (`SearchBar`, padded `4` horizontal). Placeholder: "Search an artwork, artist or art movement".
-4. Vertical spacing `4`.
+2. **Adaptive header** (`AdaptiveHeader`, padded `4` horizontal and `4` top, `1` (4px) between lines). Content depends on the Home mode (see mode table below).
+3. **Search bar** (`SearchBar`, padded `4` horizontal, `6` (24px) below the header). Placeholder: "Search artworks, artists, movements" (the same in every mode).
+4. Vertical spacing `6` (24px).
 5. **Content** (FlashList):
    - **Browse modes** (Artist of the Day, artist, movement): feed of `ArtworkFeedCard`, infinite scroll, next page requested 2 screens before the end.
-   - **Search mode:** section "Artists" (`subtitle`) with up to 5 `ArtistResultRow`s, then section "Artworks" (`subtitle`) with `ArtworkFeedCard`s. Sections with no results are hidden.
+   - **Search mode:** section "Artists" (`title`) with up to 5 `ArtistResultRow`s, then section "Artworks" (`title`) with `ArtworkFeedCard`s. Sections with no results are hidden.
 
 **Home modes:**
 
-| Mode              | Trigger                      | Header content                                                                                                                                 | Feed source               |
-| ----------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| Artist of the Day | Default                      | `caption-strong` "ARTIST OF THE DAY" (`text-secondary`), then name (`display`), then "1840–1926 · Impressionism" (`caption`, `text-secondary`) | Works by artist           |
-| Artist            | Tap an artist row in search  | `caption-strong` "ARTIST", name (`display`), years · movement if known                                                                         | Works by artist           |
-| Movement          | Pick a movement in the sheet | `caption-strong` "MOVEMENT", movement name (`display`)                                                                                         | Works by movement         |
-| Search            | Input ≥ 2 characters         | "Results for '<query>'" (`display`, max 2 lines, truncated)                                                                                    | Search flow (Section 6.6) |
+| Mode              | Trigger                                        | Header content                                                                                                               | Feed source               |
+| ----------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Artist of the Day | Default                                        | `caption-strong` "ARTIST OF THE DAY" (`muted`), then name (`display`), then "1840–1926 · Impressionism" (`caption`, `muted`) | Works by artist           |
+| Artist            | Tap an artist row in search                    | `caption-strong` "ARTIST", name (`display`), years · movement if known                                                       | Works by artist           |
+| Movement          | Pick a movement in the sheet                   | `caption-strong` "MOVEMENT", movement name (`display`), then "c. 1600–1750" (`body`, `muted`)                                | Works by movement         |
+| Search            | Typing ≥ 2 characters (live, debounced 350 ms) | `caption-strong` "SEARCH" (`muted`), then "Results for '<query>'" (`display`, max 2 lines, truncated)                        | Search flow (Section 6.6) |
 
 **Mode rules:**
 
-- On Home, **movement and search are mutually exclusive**: picking a movement clears the search text, and typing removes the movement pill. (Wikidata name search cannot be filtered by movement.)
+- On Home, **movement and search are mutually exclusive**: picking a movement clears the search text, and typing removes the movement pill. (Wikidata name search cannot be filtered by movement.) The search bar placeholder stays the default in every mode; there is no "Search {movement}" variant.
 - Tapping an artist row clears the search text and enters Artist mode.
 - Clearing everything (✕ in the search bar, removing the pill, or Android back) returns to Artist of the Day.
 
-**Collapsing header:** as the list scrolls down, the header text fades and collapses (Reanimated scroll handler) over the first 80px, leaving only the search bar pinned at the top with the `floating` shadow. Scrolling back to the top restores it.
+**Collapsing header:** as the list scrolls down, the header text fades and collapses (Reanimated scroll handler) over the first 80px, leaving only the search bar pinned at the top, inside a white 64px strip (8px vertical padding) that carries the `floating` shadow. Scrolling back to the top restores it.
 
 **Feed card interactions:** see `ArtworkFeedCard` (Section 8.1).
 
@@ -785,14 +827,14 @@ Every screen, sheet, and state in v1, in the order a new user encounters them.
 
 **Triggered from:** the `Layers` icon inside the search bar (Home and Saved).
 
-**Sheet contents (`BottomSheet`, max 70% screen height):**
+**Sheet contents (`BottomSheet`, about 728px tall, so its top sits about 72px from the top of the screen):**
 
 1. Drag handle.
-2. Title (`subtitle`): "Art movements". Padded `4`.
-3. Scrollable list of movements from `movements.ts`, in chronological order. Each row: full width, 52px tall, padded `4` horizontal, movement name in `body-strong`. Selected row shows `Check` (20px, `text-primary`) on the right. Pressed row: `surface-pressed` background.
-4. Bottom safe-area padding.
+2. Header row (44px, padded `4`): "Art movements" (`title`) on the left, a "Clear" text button (14 Bold) on the right that removes the filter and returns Home to Artist of the Day.
+3. Scrollable list of movements from `movements.ts`, in chronological order. Each row: 52px tall, padded `4` horizontal: movement name in `body` (fills the width), approximate date range in `caption` `muted`, then a 20px slot for the check mark. The selected row's name switches to `body-strong` and shows `Check` (20px, `foreground`). Pressed row: `default-pressed` background.
+4. Bottom padding of 32–40px (clears the gesture inset).
 
-**Behavior:** tapping a row selects it, closes the sheet, shows the movement as a removable `Chip` inside the search bar, and updates results. Tapping the selected row again deselects it.
+**Behavior:** tapping a row selects it, closes the sheet, shows the movement as a removable `Chip` inside the search bar, and updates results. Tapping the selected row again deselects it. On Home, picking a movement also clears any search text (Section 7.3).
 
 ### 7.5 Art View
 
@@ -802,22 +844,22 @@ Every screen, sheet, and state in v1, in the order a new user encounters them.
 
 **Layout (top to bottom, scrollable):**
 
-1. **Image** — full width minus `4` padding, `md` radius, natural aspect ratio, 1200px source. Status bar safe area above it.
-2. **Floating back button** — 40px circle, `background` fill, `floating` shadow, `ChevronLeft` 24px, positioned `4` from the top-left over the image.
+1. **Top bar** — 56px below the status bar safe area, `background`, no shadow, no border. Left: 44px back button with `ChevronLeft` 24px (6px edge padding, so the icon sits about 16px from the edge). Center: `Logo` 30 / 34, absolutely centered. The back button never overlays the image.
+2. **Image** — full width (360dp, edge to edge), `md` radius, natural aspect ratio, 1200px source, directly below the top bar.
 3. Vertical spacing `4`.
 4. **Save button** — full width pill:
    - Not saved: primary (`accent`), `Heart` outline icon + "Save".
-   - Saved: secondary (`surface`), `Heart` filled `accent` icon + "Saved" (`text-primary`). Tap to unsave.
+   - Saved: secondary (`default`), `Heart` filled `accent` icon + "Saved" (`foreground`). Tap to unsave.
 5. Vertical spacing `6`.
 6. **Title** (`title`).
-7. **Artist** (`body-strong`), vertical spacing `1`, **year** (`body`, `text-secondary`).
+7. **Artist** (`body-strong`), vertical spacing `1`, **year** (`body`, `muted`).
 8. Vertical spacing `6`.
-9. **Details list** of `DetailRow`s, separated by `border` dividers:
+9. **Details list** of `DetailRow`s, 16px (`4`) apart, no dividers:
    - Movement
    - Genre
    - Material
    - Held at
-     Each row: label (`caption-strong`, `text-secondary`) above value (`body`, `text-primary`). Rows with no value are **hidden**; if all are empty, the list is hidden.
+     Each row: label (`caption-strong`, `muted`) above value (`body`, `foreground`). Rows with no value are **hidden**; if all are empty, the list is hidden.
 10. Bottom safe-area padding + `8`.
 
 **States:** title, artist, and image appear instantly from placeholder data; the details list shows 4 skeleton rows until loaded. If details fail, the details list is replaced by "Couldn't load details." with a "Try again" ghost button; the image and save button remain usable.
@@ -831,14 +873,14 @@ Every screen, sheet, and state in v1, in the order a new user encounters them.
 **Layout (top to bottom):**
 
 1. Status bar safe area.
-2. **Header** (padded `4`): "Saved" (`display`), and below it the count (`caption`, `text-secondary`): "24 artworks" / "1 artwork".
+2. **Header** (padded `4`): "Saved" (`display`), and below it the count (`caption`, `muted`): "24 artworks" / "1 artwork".
 3. **Search bar** — same component; placeholder "Search your saved artworks"; movements sheet applies to saved items.
-4. Vertical spacing `4`.
-5. **Masonry** (FlashList with `masonry`, 2 columns, `2` gutter, `4` screen padding) of `MasonryPin`s. Next page (20 items) requested when within 2 screens of the end; a small centered `Spinner` shows while loading more.
+4. Vertical spacing `6` (24px).
+5. **Masonry** (FlashList with `masonry`, 2 columns of 160px, `2` (8px) column gutter, `4` (16px) vertical gap between pins, `4` screen padding) of `MasonryPin`s. Next page (20 items) requested when within 2 screens of the end; a small centered `Spinner` shows while loading more.
 
 **Filter and search** combine freely here (Section 5.5), debounced 350 ms.
 
-**States:** empty collection, empty results, loading, and error per Section 9.
+**States:** empty collection (the search bar is hidden), empty results, loading, and error per Section 9.
 
 ### 7.7 Profile
 
@@ -846,16 +888,16 @@ Every screen, sheet, and state in v1, in the order a new user encounters them.
 
 **Layout (top to bottom, padded `4`):**
 
-1. Status bar safe area + `6`.
-2. **Avatar** — 96px circle, DiceBear image, `surface` background while loading.
+1. Status bar safe area + 40px.
+2. **Avatar** — 96px circle, DiceBear image, `default` background while loading.
 3. Vertical spacing `3`.
 4. **Username** (`display`, centered).
-5. **Email** (`body`, `text-secondary`, centered).
+5. **Email** (`body`, `muted`, centered).
 6. Vertical spacing `8`.
-7. **Settings list** (`SettingsRow`s, `border` dividers between):
+7. **Settings list** (`SettingsRow`s, 1px `border` dividers between rows only, inset 52px so they line up with the labels):
    - `KeyRound` + "Change password" + `ChevronRight` → Change Password sheet.
    - `LogOut` + "Log out" (no chevron) → signs out immediately, routes to `/login`.
-8. Vertical spacing `8`.
+8. Vertical spacing `6` (24px).
 9. **Danger row** (separated from the list): `Trash2` + "Delete account" in `danger` color → Delete Account sheet.
 
 DiceBear URL: `https://api.dicebear.com/<version>/<avatarStyle>/png?seed=<avatarSeed>&size=192` (PNG for simple rendering with `expo-image`).
@@ -865,7 +907,7 @@ DiceBear URL: `https://api.dicebear.com/<version>/<avatarStyle>/png?seed=<avatar
 **Sheet contents (`BottomSheet`, keyboard-aware):**
 
 1. Drag handle.
-2. Title (`subtitle`): "Change password".
+2. Title (`title`): "Change password".
 3. Vertical spacing `4`.
 4. Fields (stacked, `4` between): "Current password", "New password" (helper: "At least 8 characters"), "Confirm new password". All with visibility toggles.
 5. Form-level error line.
@@ -880,13 +922,13 @@ DiceBear URL: `https://api.dicebear.com/<version>/<avatarStyle>/png?seed=<avatar
 **Sheet contents (`BottomSheet`, keyboard-aware):**
 
 1. Drag handle.
-2. Title (`subtitle`, `danger`): "Delete your account?".
-3. Description (`body`, `text-secondary`, max 3 lines): "This permanently deletes your account and all your saved artworks. This cannot be undone."
+2. Title (`title`, `danger`): "Delete your account?".
+3. Description (`body`, `muted`, max 3 lines): "This permanently deletes your account and all your saved artworks. This cannot be undone."
 4. Vertical spacing `4`.
 5. Field: "Enter your password to confirm".
 6. Form-level error line.
 7. Vertical spacing `6`.
-8. **Destructive button** "Delete account" (`danger` fill, `text-inverse`), disabled until the password is non-empty.
+8. **Destructive button** "Delete account" (`danger` fill, `accent-foreground`), disabled until the password is non-empty.
 9. Vertical spacing `3`.
 10. **Ghost button** "Cancel".
 11. Bottom safe area.
@@ -899,45 +941,45 @@ DiceBear URL: `https://api.dicebear.com/<version>/<avatarStyle>/png?seed=<avatar
 
 ### 8.1 Custom Component Catalog
 
-| Component         | Where used            | Description                                                                                                                                                                                                                                                                                                                                              |
-| ----------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SearchBar`       | Home, Saved           | 48px pill, `surface` fill, no border. Left: `Layers` icon button (opens `MovementSheet`), then the movement `Chip` if selected. Middle: text input (`body`, placeholder `text-secondary`). Right: `Search` icon, replaced by `X` while text is present. Props: `value`, `onChangeText`, `placeholder`, `movement`, `onMovementPress`, `onMovementClear`. |
-| `MovementSheet`   | Home, Saved           | Bottom sheet listing curated movements (Section 7.4). Props: `open`, `selectedId`, `onSelect`, `onClose`.                                                                                                                                                                                                                                                |
-| `AdaptiveHeader`  | Home                  | Renders the header for the current Home mode; collapses on scroll. Props: `mode`, `scrollY` (shared value).                                                                                                                                                                                                                                              |
-| `ArtworkFeedCard` | Home                  | Full-width image (`md` radius, natural ratio, 800px source) wrapped in `DoubleTapHeart`. Below (`2` gap): left column with title (`subtitle`, max 2 lines) and "Artist · Year" (`caption`, `text-secondary`, 1 line); right: `HeartButton`. Tap outside the heart → Art View. Props: `artwork`.                                                          |
-| `MasonryPin`      | Saved                 | Image at stored aspect ratio (`md` radius, 400px source). Below (`2` gap): title (`caption-strong`, 1 line) and artist (`caption`, `text-secondary`, 1 line). Tap → Art View. Props: `saved`.                                                                                                                                                            |
-| `HeartButton`     | Feed card             | 44×44 touch target, `Heart` 24px. Outline `text-primary` when not saved; filled `accent` when saved. Scale bump (1 → 1.2 → 1, 200 ms) on save. Props: `artwork`, `size`.                                                                                                                                                                                 |
-| `DoubleTapHeart`  | Feed card             | Gesture wrapper: double-tap saves (never unsaves) and plays a centered white `Heart` (80px, filled) that scales 0 → 1.2 → 1 and fades out over 600 ms. Single tap passes through to open the Art View. Props: `onDoubleTap`, `children`.                                                                                                                 |
-| `ArtistResultRow` | Home search           | 64px row: 48px round portrait (or initial letter on `surface`), name (`subtitle`), "1840–1926 · Painter" (`caption`, `text-secondary`). Props: `artist`, `onPress`.                                                                                                                                                                                      |
-| `DetailRow`       | Art View              | Label above value, `3` vertical padding. Returns `null` when value is empty. Props: `label`, `value`.                                                                                                                                                                                                                                                    |
-| `EmptyState`      | Saved, search, errors | Centered 48px icon (`text-secondary`), title (`subtitle`), helper text (`body`, `text-secondary`, max 2 lines), optional ghost action button. Props: `icon`, `title`, `message`, `action`.                                                                                                                                                               |
-| `SettingsRow`     | Profile               | 56px row: 20px icon, label (`subtitle`), optional `ChevronRight`. Props: `icon`, `label`, `onPress`, `destructive`, `chevron`.                                                                                                                                                                                                                           |
-| `FormField`       | All forms             | Bridges a TanStack Form field to a HeroUI text field: label, input, helper text, and first validation error (Section 8.4).                                                                                                                                                                                                                               |
-| `ScreenContainer` | Every screen          | Handles safe-area insets, `background` color, and default horizontal padding.                                                                                                                                                                                                                                                                            |
-| Skeletons         | Home, Saved, Art View | `FeedCardSkeleton`, `MasonryPinSkeleton`, `DetailRowSkeleton`: `surface` blocks in the exact shape of the real component, with a subtle pulse.                                                                                                                                                                                                           |
+| Component         | Where used            | Description                                                                                                                                                                                                                                                                                                                                     |
+| ----------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SearchBar`       | Home, Saved           | 48px pill, `default` fill, no border. Left: `Layers` icon button (opens `MovementSheet`), then the movement `Chip` if selected. Middle: text input (`body`, placeholder `muted`). Right: `Search` icon, replaced by `X` while text is present. Props: `value`, `onChangeText`, `placeholder`, `movement`, `onMovementPress`, `onMovementClear`. |
+| `MovementSheet`   | Home, Saved           | Bottom sheet listing curated movements (Section 7.4). Props: `open`, `selectedId`, `onSelect`, `onClose`.                                                                                                                                                                                                                                       |
+| `AdaptiveHeader`  | Home                  | Renders the header for the current Home mode; collapses on scroll. Props: `mode`, `scrollY` (shared value).                                                                                                                                                                                                                                     |
+| `ArtworkFeedCard` | Home                  | Full-width image (`md` radius, natural ratio, 800px source) wrapped in `DoubleTapHeart`. Below (`2` gap): left column with title (`subtitle`, max 2 lines) and "Artist · Year" (`caption`, `muted`, 1 line); right: `HeartButton`. Tap outside the heart → Art View. Props: `artwork`.                                                          |
+| `MasonryPin`      | Saved                 | Image at stored aspect ratio (`md` radius, 400px source). Below (`2` gap): title (`caption-strong`, 1 line) and artist (`caption`, `muted`, 1 line). Tap → Art View. Props: `saved`.                                                                                                                                                            |
+| `HeartButton`     | Feed card             | 44×44 touch target, `Heart` 24px. Outline `foreground` when not saved; filled `accent` when saved. Scale bump (1 → 1.2 → 1, 200 ms) on save. Props: `artwork`, `size`.                                                                                                                                                                          |
+| `DoubleTapHeart`  | Feed card             | Gesture wrapper: double-tap saves (never unsaves) and plays a centered white `Heart` (96px, filled) that scales 0 → 1.2 → 1 and fades out over 600 ms. Single tap passes through to open the Art View. Props: `onDoubleTap`, `children`.                                                                                                        |
+| `ArtistResultRow` | Home search           | 64px row: 48px round portrait (or initial letter on `default`), name (`body-strong`), lifespan · occupations, e.g. "1840–1926 · Painter · Sculptor" (`caption`, `muted`). Props: `artist`, `onPress`.                                                                                                                                           |
+| `DetailRow`       | Art View              | Label above value (2px gap); rows are 16px (`4`) apart, no dividers. Returns `null` when value is empty. Props: `label`, `value`.                                                                                                                                                                                                               |
+| `EmptyState`      | Saved, search, errors | Centered 48px icon (`muted`), title (`title`), helper text (`body`, `muted`, max 2 lines), optional ghost action button. Props: `icon`, `title`, `message`, `action`.                                                                                                                                                                           |
+| `SettingsRow`     | Profile               | 56px row: 20px icon, label (`body-strong`), optional `ChevronRight`. Props: `icon`, `label`, `onPress`, `destructive`, `chevron`.                                                                                                                                                                                                               |
+| `FormField`       | All forms             | Bridges a TanStack Form field to a HeroUI text field: label, input, helper text, and first validation error (Section 8.4).                                                                                                                                                                                                                      |
+| `ScreenContainer` | Every screen          | Handles safe-area insets, `background` color, and default horizontal padding.                                                                                                                                                                                                                                                                   |
+| Skeletons         | Home, Saved, Art View | `FeedCardSkeleton`, `MasonryPinSkeleton`, `DetailRowSkeleton`: `default` blocks in the exact shape of the real component, with a subtle pulse.                                                                                                                                                                                                  |
 
 ### 8.2 Recurring Patterns
 
 **Buttons.** Height 48, full width in forms and sheets, `full` radius, `button` typography.
 
-| Variant     | Fill      | Text           | Pressed           |
-| ----------- | --------- | -------------- | ----------------- |
-| Primary     | `accent`  | `text-inverse` | `accent-pressed`  |
-| Secondary   | `surface` | `text-primary` | `surface-pressed` |
-| Destructive | `danger`  | `text-inverse` | `accent-pressed`  |
-| Ghost       | none      | `text-primary` | `surface` fill    |
+| Variant     | Fill      | Text                | Pressed           |
+| ----------- | --------- | ------------------- | ----------------- |
+| Primary     | `accent`  | `accent-foreground` | `accent-pressed`  |
+| Secondary   | `default` | `foreground`        | `default-pressed` |
+| Destructive | `danger`  | `accent-foreground` | `accent-pressed`  |
+| Ghost       | none      | `foreground`        | `default` fill    |
 
 **Disabled buttons:** opacity 0.4, no color change, no interaction.
 
 **Loading buttons:** label replaced by a `Spinner` in the text color; width unchanged; disabled while loading.
 
-**Inputs.** Height 48, `md` radius, `surface` fill, no border. Text `body`, placeholder `text-secondary`. Label above (`caption-strong`, `text-primary`, `2` margin below). Focused: 2px `text-primary` outline. Invalid: 2px `danger` outline.
+**Inputs.** Height 48, `md` radius, `default` fill, no border. Text `body`, placeholder `muted`. Label above (`caption-strong`, `foreground`, `1` (4px) margin below). Focused: 2px `foreground` outline. Invalid: 2px `danger` outline.
 
 **Inline field errors:** `caption`, `danger`, no icon, directly below the field with `1` margin. Replaces the helper text while shown.
 
 **Form-level errors** (server or network errors not tied to a field): one line of `caption`, `danger`, centered, above the submit button.
 
-**Toasts:** HeroUI `Toast`, bottom position above the tab bar, `toast` background, `text-inverse` `body` text, `full` radius, `floating` shadow, 2.5 s. Used only for non-destructive confirmations and for save/unsave failures. Form errors are always inline.
+**Toasts:** HeroUI `Toast`, bottom position 16px above the tab bar (40px from the bottom on Art View), `toast` background, `accent-foreground` `body-strong` text, 12 × 20px padding, single line, `full` radius, `floating` shadow, 3 s. The toast provider lives at the root so a toast survives a route change (for example "Your account was deleted." after the redirect to `/login`). Used only for non-destructive confirmations and for save/unsave failures. Form errors are always inline.
 
 | Event              | Toast copy                    |
 | ------------------ | ----------------------------- |
@@ -947,7 +989,7 @@ DiceBear URL: `https://api.dicebear.com/<version>/<avatarStyle>/png?seed=<avatar
 | Password updated   | "Password updated"            |
 | Account deleted    | "Your account was deleted."   |
 
-**Sheet padding:** `4` horizontal, `4` top, `6` bottom above the safe area.
+**Sheet padding:** `4` horizontal, `2` (8px) top, 32–40px bottom (clears the gesture inset). Drag handle: 32 × 4px pill in `default-pressed`, centered, 12–16px above the content.
 
 **Transitions:** default Expo Router slide for the Art View; no custom transitions in v1.
 
@@ -999,20 +1041,52 @@ Zod also validates every external response before it reaches the UI:
 - `WbSearchResponseSchema` — `{ search: { id: string; label?: string; description?: string }[] }`.
 - `SavedArtworkSchema` — validates Firestore documents read in the Saved tab.
 
+#### 8.4.5 App types (`src/shared/schemas/`)
+
+Wikidata data passes through three layers: **wire** (raw SPARQL bindings, every variable optional) → **row schema** (parses, normalizes, drops bad rows) → **app type** (what screens use). Types are inferred from Zod schemas. Image width and height are not part of these types; they come from `expo-image` `onLoad` at runtime and are passed into `save()`.
+
+```ts
+type Qid = string; // /^Q\d+$/
+type Occupation = "painter" | "sculptor";
+
+ArtworkListItem {
+  id: Qid; title: string;
+  artistId: Qid | null; artistName: string | null;
+  year: number | null; imageUrl: string;
+}
+
+ArtworkDetail extends ArtworkListItem {
+  movements: string | null;   // display text
+  movementIds: Qid[];         // only those present in movements.ts
+  genres: string | null; materials: string | null; collections: string | null;
+}
+
+ArtistResult {
+  id: Qid; name: string;
+  birthYear: number | null; deathYear: number | null;
+  occupations: Occupation[]; portraitUrl: string | null;
+}
+
+CuratedArtist { id: Qid; name; birthYear; deathYear; movementId: Qid; movementName; occupations: Occupation[] }
+Movement      { id: Qid; name; startYear; endYear }
+SavedArtwork  // exactly Section 5.3; savedAt is nullable (pending server write)
+UserProfile   // exactly Section 5.2
+```
+
 ---
 
 ## 9. Empty, Loading & Error States
 
 ### 9.1 Empty States
 
-| Screen           | Condition                    | Treatment                                                                                                 |
-| ---------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Saved            | No saved artworks            | `EmptyState`: `Heart` icon, "Your gallery is empty", "Tap the heart on any artwork to save it here."      |
-| Saved            | Filter/search has no results | `EmptyState`: `SearchX`, "No saved artworks found", "Try another title, artist or movement."              |
-| Home search      | No artists and no artworks   | `EmptyState`: `SearchX`, "No artworks found", "Try another artist, artwork or movement."                  |
-| Home movement    | Movement returns no artworks | `EmptyState`: `ImageOff`, "Nothing here yet", "Try another movement."                                     |
-| Art View details | All detail fields missing    | Details list hidden; title, artist, and image still shown                                                 |
-| Any image        | Image fails to load          | `surface` block at 4:5 ratio with centered `ImageOff` (24px, `text-secondary`); saving is disabled for it |
+| Screen           | Condition                    | Treatment                                                                                            |
+| ---------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Saved            | No saved artworks            | `EmptyState`: `Heart` icon, "Your gallery is empty", "Tap the heart on any artwork to save it here." |
+| Saved            | Filter/search has no results | `EmptyState`: `SearchX`, "No saved artworks found", "Try another title, artist or movement."         |
+| Home search      | No artists and no artworks   | `EmptyState`: `SearchX`, "No artworks found", "Try another artist, title or art movement."           |
+| Home movement    | Movement returns no artworks | `EmptyState`: `ImageOff`, "Nothing here yet", "Try another movement."                                |
+| Art View details | All detail fields missing    | Details list hidden; title, artist, and image still shown                                            |
+| Any image        | Image fails to load          | `default` block at 4:5 ratio with centered `ImageOff` (24px, `muted`); saving is disabled for it     |
 
 ### 9.2 Loading States
 
@@ -1031,23 +1105,23 @@ Zod also validates every external response before it reaches the UI:
 
 ### 9.3 Error States & Copy
 
-| Screen          | Condition                           | Treatment / Copy                                                                             |
-| --------------- | ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| Login           | `auth/invalid-credential`           | Form-level: "Email or password is incorrect."                                                |
-| Login           | `auth/too-many-requests`            | Form-level: "Too many attempts. Try again later."                                            |
-| Register        | `auth/email-already-in-use`         | Under email: "An account with this email already exists."                                    |
-| Register        | Username / password rules           | Inline per field (schema messages)                                                           |
-| Any auth form   | `auth/network-request-failed`       | Form-level: "Couldn't connect. Try again."                                                   |
-| Home            | First page failed                   | `EmptyState`: `WifiOff` or `CircleAlert`, "Couldn't load artworks", ghost button "Try again" |
-| Home            | Next page failed                    | Inline row under the feed: "Couldn't load more." + "Try again" ghost button                  |
-| Home search     | Search failed                       | `EmptyState`: `CircleAlert`, "Search isn't available right now", "Try again"                 |
-| Art View        | Details failed                      | Details replaced by "Couldn't load details." + "Try again" (Section 7.5)                     |
-| Saved           | Query failed                        | `EmptyState`: `CircleAlert`, "Couldn't load your gallery", "Try again"                       |
-| Save / unsave   | Write failed                        | ♥ reverts; toast "Couldn't update. Try again."                                               |
-| Change password | `auth/invalid-credential` on reauth | Under current password: "Current password is incorrect."                                     |
-| Change password | Network failure                     | Form-level: "Couldn't update your password. Try again."                                      |
-| Delete account  | `auth/invalid-credential` on reauth | Under password: "Password is incorrect."                                                     |
-| Delete account  | Network failure                     | Form-level: "Couldn't delete your account. Try again."                                       |
+| Screen          | Condition                           | Treatment / Copy                                                                                                                                     |
+| --------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Login           | `auth/invalid-credential`           | Under the password field, which gets the red outline (as in the design): "Email or password is incorrect." Clears as soon as either field is edited. |
+| Login           | `auth/too-many-requests`            | Form-level: "Too many attempts. Try again later."                                                                                                    |
+| Register        | `auth/email-already-in-use`         | Under email: "An account with this email already exists."                                                                                            |
+| Register        | Username / password rules           | Inline per field (schema messages)                                                                                                                   |
+| Any auth form   | `auth/network-request-failed`       | Form-level: "Couldn't connect. Try again."                                                                                                           |
+| Home            | First page failed                   | `EmptyState`: `CloudOff`, "Couldn't load artworks", "Check your connection and try again.", ghost button "Try again"                                 |
+| Home            | Next page failed                    | Inline row under the feed: "Couldn't load more." + "Try again" ghost button                                                                          |
+| Home search     | Search failed                       | `EmptyState`: `CircleAlert`, "Search isn't available right now", "Try again"                                                                         |
+| Art View        | Details failed                      | Details replaced by "Couldn't load details." + "Try again" (Section 7.5)                                                                             |
+| Saved           | Query failed                        | `EmptyState`: `CircleAlert`, "Couldn't load your gallery", "Try again"                                                                               |
+| Save / unsave   | Write failed                        | ♥ reverts; toast "Couldn't update. Try again."                                                                                                       |
+| Change password | `auth/invalid-credential` on reauth | Under current password: "Current password is incorrect."                                                                                             |
+| Change password | Network failure                     | Form-level: "Couldn't update your password. Try again."                                                                                              |
+| Delete account  | `auth/invalid-credential` on reauth | Under password: "Password is incorrect."                                                                                                             |
+| Delete account  | Network failure                     | Form-level: "Couldn't delete your account. Try again."                                                                                               |
 
 ---
 
@@ -1086,6 +1160,9 @@ No illustrations in v1. Empty and error states use Lucide icons.
 - Haptic feedback.
 - Offline browsing beyond the persisted Wikidata cache.
 - Web and tablet layouts.
+- Region in the Movement header.
+- "c." (circa) prefixes on artwork years.
+- Searching within a movement on Home (movement and search are exclusive; Saved combines them).
 
 ---
 
@@ -1097,6 +1174,8 @@ No illustrations in v1. Empty and error states use Lucide icons.
 4. **DiceBear style and API version.** `notionists` or `lorelei`; confirm the current API version number in the URL.
 5. **HeroUI Native component names.** Confirm exact component names and props (`TextField`, `BottomSheet`, `Skeleton`, etc.) against the current HeroUI Native docs during setup, and adjust Section 4.8 if needed.
 6. **Contact email** for the `Api-User-Agent` header.
+
+Issue mapping: decisions 1–3 are closed by the Wikidata spike (B1-05) and finalized in B7-05; decision 5 is closed by B1-01.
 
 ---
 
