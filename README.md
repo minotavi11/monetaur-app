@@ -80,15 +80,17 @@ git clone <repository-url>
 cd monetaur
 pnpm install
 cp .env.example .env      # fill in your Firebase config (EXPO_PUBLIC_FIREBASE_*)
-pnpm expo start           # press "a" for the emulator, or scan the QR code in Expo Go
+pnpm start                # press "a" for the emulator, or scan the QR code in Expo Go
 ```
 
 Deploy the Firestore security rules and indexes:
 
 ```bash
 pnpm dlx firebase-tools login
-pnpm dlx firebase-tools deploy --only firestore:rules,firestore:indexes
+pnpm deploy:firestore
 ```
+
+Before committing, run `pnpm check` (typecheck, lint, formatting). All scripts are listed in the [Scripts Guide](documentation/scripts-guide.md).
 
 ## 📚 Documentation
 
@@ -97,6 +99,10 @@ pnpm dlx firebase-tools deploy --only firestore:rules,firestore:indexes
 | Document                                                  | Contents                                                                    |
 | --------------------------------------------------------- | --------------------------------------------------------------------------- |
 | [Technical Documentation](documentation/documentation.md) | Screen specs, design system, Firestore data model, Wikidata queries, states |
+| [Setup History](documentation/setup-history.md)           | Every package, config file, and command, in the order they were added       |
+| [Scripts Guide](documentation/scripts-guide.md)           | What each `pnpm` script does and when to use it                             |
+| [Theming Guide](documentation/theming-guide.md)           | Design tokens, `theme.css` syntax, and how to use them in components        |
+| [Firebase Guide](documentation/firebase-guide.md)         | Firebase setup, Security Rules, and indexes, explained for Supabase users   |
 
 **Stack docs**
 

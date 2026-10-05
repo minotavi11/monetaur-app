@@ -209,15 +209,15 @@ export const queryClient = new QueryClient();
 
 ## 11. Root layout
 
-**`src/app/_layout.tsx`**
+**`src/app/_layout.tsx`** (current version, including the font and light-mode changes from §13–14)
 
 ```tsx
 import { queryClient } from "@/shared/services/query-client";
 import {
   Inter_400Regular,
-  Inter_500Medium,
   Inter_600SemiBold,
   Inter_700Bold,
+  Inter_800ExtraBold,
   useFonts,
 } from "@expo-google-fonts/inter";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -226,14 +226,16 @@ import * as SplashScreen from "expo-splash-screen";
 import { HeroUINativeProvider } from "heroui-native";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { Uniwind } from "uniwind";
 import "../global.css";
+Uniwind.setTheme("light");
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [loaded] = useFonts({
     Inter_400Regular,
-    Inter_500Medium,
+    Inter_800ExtraBold,
     Inter_600SemiBold,
     Inter_700Bold,
   });
@@ -351,11 +353,90 @@ service cloud.firestore {
 pnpm dlx firebase-tools deploy --only firestore:rules,firestore:indexes
 ```
 
+## 13. Theme tokens
+
+Full explanation: [theming-guide.md](theming-guide.md).
+
+**`src/theme.css`** (new): tokens from documentation.md §4
+
+- `@layer theme` → `@variant light`: overrides HeroUI's colors (`background`, `foreground`, `muted`, `default`, `accent`, `danger`, `border`, …)
+- `@theme`: extra colors (`default-pressed`, `accent-pressed`, `toast`, `scrim`), radii (`sm` 8, `md` 16, `lg` 24), fonts (`font-regular` … `font-extrabold`), `shadow-floating`
+- `@utility`: typography classes `typo-display` … `typo-caption-strong`
+
+**`src/global.css`**: import the tokens after HeroUI so they win:
+
+```css
+@import "tailwindcss";
+@import "uniwind";
+@import "heroui-native/styles";
+@import "./theme.css";
+@source "../node_modules/heroui-native/lib";
+```
+
+**`src/app/_layout.tsx`**: load the weights the tokens use (400, 600, 700, 800):
+
+- added `Inter_800ExtraBold`, removed `Inter_500Medium`
+
+## 14. Light mode only
+
+**`app.json`**
+
+```json
+"userInterfaceStyle": "light"
+```
+
+**`src/app/_layout.tsx`** (outside the component)
+
+```tsx
+import { Uniwind } from "uniwind";
+
+Uniwind.setTheme("light");
+```
+
+## 15. UI components folder
+
+```
+src/shared/components/ui/
+  index.ts      ← barrel: re-exports our own components
+```
+
+- HeroUI components are imported directly from `heroui-native`.
+- Our own reusable components go in `ui/` and are exported from `index.ts`.
+
+## 16. pnpm scripts
+
+Full explanation: [scripts-guide.md](scripts-guide.md).
+
+**`package.json`**
+
+```json
+"scripts": {
+  "start": "expo start",
+  "start:clean": "expo start --clear",
+  "android": "expo start --android",
+  "build:android": "expo export -p android",
+  "typecheck": "tsc --noEmit",
+  "lint": "expo lint --max-warnings 0",
+  "lint:fix": "expo lint --fix",
+  "format": "prettier --write .",
+  "check-format": "prettier --check .",
+  "check": "pnpm typecheck && pnpm lint && pnpm check-format",
+  "doctor": "pnpm dlx expo-doctor",
+  "deps:check": "expo install --check",
+  "deps:fix": "expo install --fix",
+  "deploy:rules": "pnpm dlx firebase-tools deploy --only firestore:rules",
+  "deploy:indexes": "pnpm dlx firebase-tools deploy --only firestore:indexes",
+  "deploy:firestore": "pnpm dlx firebase-tools deploy --only firestore:rules,firestore:indexes",
+  "prepare": "husky"
+}
+```
+
+Removed: `ios` and `web` (Android only).
+
 ## Checks
 
 ```bash
-pnpm exec expo install --check   # SDK version match
-pnpm exec tsc --noEmit           # typecheck
-pnpm exec expo lint              # lint
-pnpm dlx expo-doctor             # project health
+pnpm check        # typecheck + lint + formatting
+pnpm deps:check   # SDK version match
+pnpm doctor       # project health
 ```

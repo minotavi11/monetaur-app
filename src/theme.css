@@ -1,0 +1,112 @@
+/*
+ * Monetaur design tokens (documentation.md §4).
+ * Imported by global.css after heroui-native/styles, so these values win.
+ * Components use the classes (bg-accent, text-muted, typo-title), never raw hex values.
+ */
+
+/* Colors (§4.2): override HeroUI's light theme so its components use our palette */
+@layer theme {
+  :root {
+    @variant light {
+      --background: #ffffff; /* screens, tab bar, sheets */
+      --foreground: #111111; /* text-primary: titles, body, active icons */
+      --muted: #767676; /* text-secondary: captions, placeholders, inactive icons */
+
+      --default: #efefef; /* surface: search bar, secondary buttons, skeletons */
+      --default-foreground: #111111;
+
+      --surface: #ffffff;
+      --surface-foreground: #111111;
+      --overlay: #ffffff;
+      --overlay-foreground: #111111;
+
+      --field-background: #efefef;
+      --field-foreground: #111111;
+      --field-placeholder: #767676;
+
+      --border: #e9e9e9;
+      --separator: #e9e9e9;
+
+      --accent: #e60023; /* primary buttons, filled heart */
+      --accent-foreground: #ffffff; /* text-inverse */
+
+      --danger: #e60023;
+      --danger-foreground: #ffffff;
+
+      --backdrop: rgba(0, 0, 0, 0.4);
+    }
+  }
+}
+
+@theme {
+  /* Colors HeroUI doesn't have (§4.2) */
+  --color-default-pressed: #e2e2e2; /* surface-pressed */
+  --color-accent-pressed: #ad081b;
+  --color-toast: #111111;
+  --color-scrim: rgba(0, 0, 0, 0.25);
+
+  /* Radii (§4.5) */
+  --radius-sm: 8px; /* search result thumbnails */
+  --radius-md: 16px; /* artwork images, inputs, skeletons */
+  --radius-lg: 24px; /* bottom sheet top corners */
+
+  /* Font families (§4.3): on Android each weight is its own family */
+  --font-regular: "Inter_400Regular";
+  --font-semibold: "Inter_600SemiBold";
+  --font-bold: "Inter_700Bold";
+  --font-extrabold: "Inter_800ExtraBold";
+
+  /* Elevation (§4.6) */
+  --shadow-floating: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Typography (§4.3): one class sets size, line height, letter spacing, and family */
+@utility typo-display {
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.5px;
+  font-family: "Inter_800ExtraBold";
+}
+
+@utility typo-title {
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: -0.3px;
+  font-family: "Inter_700Bold";
+}
+
+@utility typo-subtitle {
+  font-size: 16px;
+  line-height: 22px;
+  font-family: "Inter_600SemiBold";
+}
+
+@utility typo-button {
+  font-size: 16px;
+  line-height: 20px;
+  font-family: "Inter_700Bold";
+}
+
+@utility typo-body {
+  font-size: 14px;
+  line-height: 20px;
+  font-family: "Inter_400Regular";
+}
+
+@utility typo-body-strong {
+  font-size: 14px;
+  line-height: 20px;
+  font-family: "Inter_600SemiBold";
+}
+
+@utility typo-caption {
+  font-size: 12px;
+  line-height: 16px;
+  font-family: "Inter_400Regular";
+}
+
+@utility typo-caption-strong {
+  font-size: 12px;
+  line-height: 16px;
+  font-family: "Inter_600SemiBold";
+}
