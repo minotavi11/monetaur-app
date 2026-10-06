@@ -51,10 +51,11 @@
   --radius-lg: 24px; /* bottom sheet top corners */
 
   /* Font families (§4.3): on Android each weight is its own family */
-  --font-regular: "Inter_400Regular";
-  --font-semibold: "Inter_600SemiBold";
-  --font-bold: "Inter_700Bold";
-  --font-extrabold: "Inter_800ExtraBold";
+  --font-inter-regular: "Inter_400Regular";
+  --font-inter-semibold: "Inter_600SemiBold";
+  --font-inter-bold: "Inter_700Bold";
+  --font-inter-extrabold: "Inter_800ExtraBold";
+  --font-logo: "InstrumentSerif_400Regular_Italic";
 
   /* Elevation (§4.6) */
   --shadow-floating: 0 2px 8px rgba(0, 0, 0, 0.12);
