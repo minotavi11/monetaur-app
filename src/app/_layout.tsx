@@ -1,4 +1,5 @@
 import { queryClient } from "@/shared/services/query-client";
+import { InstrumentSerif_400Regular_Italic } from "@expo-google-fonts/instrument-serif";
 import {
   Inter_400Regular,
   Inter_600SemiBold,
@@ -14,6 +15,7 @@ import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Uniwind } from "uniwind";
 import "../global.css";
+
 Uniwind.setTheme("light");
 
 SplashScreen.preventAutoHideAsync();
@@ -24,6 +26,7 @@ export default function RootLayout() {
     Inter_800ExtraBold,
     Inter_600SemiBold,
     Inter_700Bold,
+    InstrumentSerif_400Regular_Italic,
   });
 
   useEffect(() => {
