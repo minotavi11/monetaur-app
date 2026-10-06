@@ -99,7 +99,7 @@ Both share the same colors, typography, and components, so the app reads as one 
 | Fonts                | Inter via `@expo-google-fonts/inter` + `expo-font`; Instrument Serif Italic (logo only) via `@expo-google-fonts/instrument-serif` | Closest free alternative to Pinterest's proprietary typeface                                   |
 | Images               | `expo-image`                                                                                                                      | Memory + disk caching; `onLoad` exposes image dimensions for masonry                           |
 | Lists                | `@shopify/flash-list` (v2)                                                                                                        | Smooth image-heavy lists, infinite scroll, masonry support                                     |
-| Animations, gestures | `react-native-reanimated`, `react-native-gesture-handler`                                                                         | HeroUI peers; also used for the collapsing header and double-tap heart                         |
+| Animations, gestures | `react-native-reanimated`, `react-native-gesture-handler`                                                                         | HeroUI peers; also used for the hero collapse and double-tap heart                         |
 | Safe areas           | `react-native-safe-area-context`                                                                                                  | HeroUI peer; status and navigation bar insets                                                  |
 | Server state / cache | TanStack Query (v5)                                                                                                               | Caching, loading/error states, infinite queries for Wikidata and Firestore reads               |
 | Cache persistence    | `@tanstack/react-query-persist-client` + AsyncStorage persister                                                                   | Previously viewed Wikidata content survives app restarts                                       |
@@ -412,7 +412,7 @@ No shadows on images, cards, buttons, text, or icons.
 
 **Custom components** (built on HeroUI primitives, Section 8.1):
 
-`SearchBar`, `MovementSheet`, `AdaptiveHeader`, `ArtworkFeedCard`, `MasonryPin`, `HeartButton`, `DoubleTapHeart`, `ArtistResultRow`, `DetailRow`, `EmptyState`, `SettingsRow`, `FormField`, `ScreenContainer`.
+`SearchBar`, `MovementSheet`, `AdaptiveHero`, `ArtworkFeedCard`, `MasonryPin`, `HeartButton`, `DoubleTapHeart`, `ArtistResultRow`, `DetailRow`, `EmptyState`, `SettingsRow`, `FormField`, `ScreenContainer`.
 
 ### 4.9 Theming Implementation
 
@@ -445,7 +445,7 @@ Document ID = Firebase Auth `uid`. Created immediately after `createUserWithEmai
 | ------------- | --------- | ------------------------------------------------------------------------- |
 | `username`    | string    | 3–20 chars, letters, numbers, `_` and `.`. Not unique in v1 (Section 12). |
 | `email`       | string    | Copy of the Auth email, for display                                       |
-| `avatarStyle` | string    | DiceBear style, e.g. `notionists`                                         |
+| `avatarStyle` | string    | DiceBear style, `lorelei`                                               |
 | `avatarSeed`  | string    | Random seed generated at registration                                     |
 | `savedIds`    | string[]  | Wikidata QIDs of saved artworks; drives the ♥ state everywhere            |
 | `createdAt`   | timestamp | `serverTimestamp()`                                                       |
@@ -797,7 +797,7 @@ Every screen, sheet, and state in v1, in the order a new user encounters them.
 **Layout (top to bottom):**
 
 1. Status bar safe area.
-2. **Adaptive header** (`AdaptiveHeader`, padded `4` horizontal and `4` top, `1` (4px) between lines). Content depends on the Home mode (see mode table below).
+2. **Adaptive header** (`AdaptiveHero`, padded `4` horizontal and `4` top, `1` (4px) between lines). Content depends on the Home mode (see mode table below).
 3. **Search bar** (`SearchBar`, padded `4` horizontal, `6` (24px) below the header). Placeholder: "Search artworks, artists, movements" (the same in every mode).
 4. Vertical spacing `6` (24px).
 5. **Content** (FlashList):
@@ -819,7 +819,7 @@ Every screen, sheet, and state in v1, in the order a new user encounters them.
 - Tapping an artist row clears the search text and enters Artist mode.
 - Clearing everything (✕ in the search bar, removing the pill, or Android back) returns to Artist of the Day.
 
-**Collapsing header:** as the list scrolls down, the header text fades and collapses (Reanimated scroll handler) over the first 80px, leaving only the search bar pinned at the top, inside a white 64px strip (8px vertical padding) that carries the `floating` shadow. Scrolling back to the top restores it.
+**Hero collapse:** as the list scrolls down, the header text fades and collapses (Reanimated scroll handler) over the first 80px, leaving only the search bar pinned at the top, inside a white 64px strip (8px vertical padding) that carries the `floating` shadow. Scrolling back to the top restores it.
 
 **Feed card interactions:** see `ArtworkFeedCard` (Section 8.1).
 
@@ -945,7 +945,7 @@ DiceBear URL: `https://api.dicebear.com/<version>/<avatarStyle>/png?seed=<avatar
 | ----------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SearchBar`       | Home, Saved           | 48px pill, `default` fill, no border. Left: `Layers` icon button (opens `MovementSheet`), then the movement `Chip` if selected. Middle: text input (`body`, placeholder `muted`). Right: `Search` icon, replaced by `X` while text is present. Props: `value`, `onChangeText`, `placeholder`, `movement`, `onMovementPress`, `onMovementClear`. |
 | `MovementSheet`   | Home, Saved           | Bottom sheet listing curated movements (Section 7.4). Props: `open`, `selectedId`, `onSelect`, `onClose`.                                                                                                                                                                                                                                       |
-| `AdaptiveHeader`  | Home                  | Renders the header for the current Home mode; collapses on scroll. Props: `mode`, `scrollY` (shared value).                                                                                                                                                                                                                                     |
+| `AdaptiveHero`  | Home                  | Renders the header for the current Home mode; collapses on scroll. Props: `mode`, `scrollY` (shared value).                                                                                                                                                                                                                                     |
 | `ArtworkFeedCard` | Home                  | Full-width image (`md` radius, natural ratio, 800px source) wrapped in `DoubleTapHeart`. Below (`2` gap): left column with title (`subtitle`, max 2 lines) and "Artist · Year" (`caption`, `muted`, 1 line); right: `HeartButton`. Tap outside the heart → Art View. Props: `artwork`.                                                          |
 | `MasonryPin`      | Saved                 | Image at stored aspect ratio (`md` radius, 400px source). Below (`2` gap): title (`caption-strong`, 1 line) and artist (`caption`, `muted`, 1 line). Tap → Art View. Props: `saved`.                                                                                                                                                            |
 | `HeartButton`     | Feed card             | 44×44 touch target, `Heart` 24px. Outline `foreground` when not saved; filled `accent` when saved. Scale bump (1 → 1.2 → 1, 200 ms) on save. Props: `artwork`, `size`.                                                                                                                                                                          |
@@ -1171,7 +1171,7 @@ No illustrations in v1. Empty and error states use Lucide icons.
 1. **Curated artist list.** Final ~30 artists (painters and sculptors) with verified Wikidata QIDs and image coverage checked in the Wikidata Query Service.
 2. **Movement QIDs.** Look up and verify the QID for each movement in Section 6.3; drop any movement whose query returns too few results or times out.
 3. **Movement query performance.** If the creator-movement `UNION` branch is too slow for large movements, keep only the artwork's own `P135`.
-4. **DiceBear style and API version.** `notionists` or `lorelei`; confirm the current API version number in the URL.
+4. **DiceBear style and API version.** Style decided: `lorelei`. Still to do: confirm the current API version number in the URL (B6-01).
 5. **HeroUI Native component names.** Confirm exact component names and props (`TextField`, `BottomSheet`, `Skeleton`, etc.) against the current HeroUI Native docs during setup, and adjust Section 4.8 if needed.
 6. **Contact email** for the `Api-User-Agent` header.
 
