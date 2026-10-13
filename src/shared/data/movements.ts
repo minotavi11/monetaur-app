@@ -1,6 +1,6 @@
 import { MovementSchema, type Movement } from "../schemas/curated";
 export const MOVEMENTS: Movement[] = [
-  { id: "Q4692", name: "Renaissance", startYear: 1400, endYear: 1600 },
+  { id: "Q1474884", name: "High Renaissance", startYear: 1490, endYear: 1530 },
   { id: "Q131808", name: "Mannerism", startYear: 1520, endYear: 1600 },
   { id: "Q37853", name: "Baroque", startYear: 1600, endYear: 1750 },
   { id: "Q122960", name: "Rococo", startYear: 1730, endYear: 1780 },

@@ -1,0 +1,60 @@
+{
+  "searchinfo": { "search": "monet" },
+  "search": [
+    {
+      "id": "Q296",
+      "title": "Q296",
+      "pageid": 477,
+      "concepturi": "http://www.wikidata.org/entity/Q296",
+      "repository": "wikidata",
+      "url": "//www.wikidata.org/wiki/Q296",
+      "display": {
+        "label": { "value": "Claude Monet", "language": "en" },
+        "description": {
+          "value": "French painter (1840\u20131926)",
+          "language": "en"
+        }
+      },
+      "label": "Claude Monet",
+      "description": "French painter (1840\u20131926)",
+      "match": { "type": "alias", "language": "en", "text": "monet claude" },
+      "aliases": ["monet claude"]
+    },
+    {
+      "id": "Q24698278",
+      "title": "Q24698278",
+      "pageid": 26661969,
+      "concepturi": "http://www.wikidata.org/entity/Q24698278",
+      "repository": "wikidata",
+      "url": "//www.wikidata.org/wiki/Q24698278",
+      "display": {
+        "label": { "value": "Monet", "language": "en" },
+        "description": { "value": "family name", "language": "en" }
+      },
+      "label": "Monet",
+      "description": "family name",
+      "match": { "type": "label", "language": "en", "text": "Monet" }
+    },
+    {
+      "id": "Q2959838",
+      "title": "Q2959838",
+      "pageid": 2830732,
+      "concepturi": "http://www.wikidata.org/entity/Q2959838",
+      "repository": "wikidata",
+      "url": "//www.wikidata.org/wiki/Q2959838",
+      "display": {
+        "label": { "value": "Charles Monnet", "language": "mul" },
+        "description": {
+          "value": "French court painter (1732-1808)",
+          "language": "en"
+        }
+      },
+      "label": "Charles Monnet",
+      "description": "French court painter (1732-1808)",
+      "match": { "type": "alias", "language": "en", "text": "Monet" },
+      "aliases": ["Monet"]
+    }
+  ],
+  "search-continue": 3,
+  "success": 1
+}

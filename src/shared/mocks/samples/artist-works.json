@@ -1,0 +1,91 @@
+{
+  "head": {
+    "vars": ["work", "title", "img", "inception", "artistId", "artist"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "work": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q102422380"
+        },
+        "title": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Water-Lily Pond"
+        },
+        "img": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Wildenstein%201996%2C%201982.png"
+        },
+        "artistId": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q296"
+        },
+        "artist": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Claude Monet"
+        }
+      },
+      {
+        "work": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q10271033"
+        },
+        "title": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Vétheuil Church"
+        },
+        "img": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Eglise%20de%20V%C3%A9theuil.jpg"
+        },
+        "artistId": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q296"
+        },
+        "artist": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Claude Monet"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1879-01-01T00:00:00Z"
+        }
+      },
+      {
+        "work": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q10315096"
+        },
+        "title": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Landscape. Seine at Asnieres"
+        },
+        "img": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/La%20Seine%20%C3%A0%20Asni%C3%A8re%20-%20Monet.jpg"
+        },
+        "artistId": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q296"
+        },
+        "artist": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Claude Monet"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1873-01-01T00:00:00Z"
+        }
+      }
+    ]
+  }
+}

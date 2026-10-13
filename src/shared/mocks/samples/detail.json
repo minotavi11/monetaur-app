@@ -1,0 +1,147 @@
+{
+  "head": {
+    "vars": [
+      "workLabel",
+      "creator",
+      "creatorLabel",
+      "date",
+      "image",
+      "movements",
+      "movementIds",
+      "genres",
+      "materials",
+      "collections"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "workLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Satyr and Girl with a Basket of Fruit"
+        },
+        "creator": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q5599"
+        },
+        "creatorLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Peter Paul Rubens"
+        },
+        "date": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1612-01-01T00:00:00Z"
+        },
+        "image": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Peter%20Paul%20Rubens%20%28Workshop%29%20and%20Frans%20Snyders%20-%20Satyr%20and%20Girl%20with%20a%20Basket%20of%20Fruit.jpg"
+        },
+        "movements": { "type": "literal", "value": "" },
+        "genres": { "type": "literal", "value": "mythological painting" },
+        "materials": { "type": "literal", "value": "" },
+        "collections": {
+          "type": "literal",
+          "value": "Staatliche Kunstsammlungen Dresden"
+        }
+      },
+      {
+        "workLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Satyr and Girl with a Basket of Fruit"
+        },
+        "creator": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q29231"
+        },
+        "creatorLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Frans Snyders"
+        },
+        "date": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1612-01-01T00:00:00Z"
+        },
+        "image": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Peter%20Paul%20Rubens%20%28Workshop%29%20and%20Frans%20Snyders%20-%20Satyr%20and%20Girl%20with%20a%20Basket%20of%20Fruit.jpg"
+        },
+        "movements": { "type": "literal", "value": "" },
+        "genres": { "type": "literal", "value": "mythological painting" },
+        "materials": { "type": "literal", "value": "" },
+        "collections": {
+          "type": "literal",
+          "value": "Staatliche Kunstsammlungen Dresden"
+        }
+      },
+      {
+        "workLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Satyr and Girl with a Basket of Fruit"
+        },
+        "creator": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q270658"
+        },
+        "creatorLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Jacob Jordaens"
+        },
+        "date": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1612-01-01T00:00:00Z"
+        },
+        "image": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Peter%20Paul%20Rubens%20%28Workshop%29%20and%20Frans%20Snyders%20-%20Satyr%20and%20Girl%20with%20a%20Basket%20of%20Fruit.jpg"
+        },
+        "movements": { "type": "literal", "value": "" },
+        "genres": { "type": "literal", "value": "mythological painting" },
+        "materials": { "type": "literal", "value": "" },
+        "collections": {
+          "type": "literal",
+          "value": "Staatliche Kunstsammlungen Dresden"
+        }
+      },
+      {
+        "workLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Satyr and Girl with a Basket of Fruit"
+        },
+        "creator": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/.well-known/genid/898ae49ecffc176dd7350976fdcd8f8e"
+        },
+        "creatorLabel": {
+          "type": "literal",
+          "value": "http://www.wikidata.org/.well-known/genid/898ae49ecffc176dd7350976fdcd8f8e"
+        },
+        "date": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1612-01-01T00:00:00Z"
+        },
+        "image": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Peter%20Paul%20Rubens%20%28Workshop%29%20and%20Frans%20Snyders%20-%20Satyr%20and%20Girl%20with%20a%20Basket%20of%20Fruit.jpg"
+        },
+        "movements": { "type": "literal", "value": "" },
+        "genres": { "type": "literal", "value": "mythological painting" },
+        "materials": { "type": "literal", "value": "" },
+        "collections": {
+          "type": "literal",
+          "value": "Staatliche Kunstsammlungen Dresden"
+        }
+      }
+    ]
+  }
+}

@@ -564,6 +564,7 @@ Every request sends an identifying header, as Wikimedia requires for API clients
 
 ```
 Api-User-Agent: Monetaur/1.0 (student project; <contact email>)
+Contact email: mihaila.n.nicolaeoctavian25@stud.rau.ro (institutional; the personal email stays out of the public repo).
 ```
 
 The same header is passed to `expo-image` through `source.headers` for Commons images.
