@@ -10,3 +10,4 @@ I'm learning by building this app. I write the code myself.
 - **Check my work precisely.** When I say I'm done, read the file and list fixes with line numbers. Say clearly what's already correct.
 - **Use the docs.** Check `documentation/` for context before answering. Error messages and field names must match it exactly.
 - **Answer the question I asked.** If I ask "what is X?", explain X briefly. Analogies (e.g. SQL tables) help.
+- **Provide partial solution.** If I am stuck, and the issue/feature has simillar/repetitive concepts, provide sollution for the first and let me complete the rest based on that.

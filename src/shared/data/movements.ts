@@ -1,5 +1,4 @@
 import { MovementSchema, type Movement } from "../schemas/curated";
-import { CURATED_ARTIST_IDS } from "./artists";
 export const MOVEMENTS: Movement[] = [
   { id: "Q4692", name: "Renaissance", startYear: 1400, endYear: 1600 },
   { id: "Q131808", name: "Mannerism", startYear: 1520, endYear: 1600 },
@@ -33,11 +32,11 @@ if (__DEV__) {
     }
   });
 
-  MOVEMENTS.forEach((movement) => {
-    if (!CURATED_ARTIST_IDS.has(movement.id)) {
-      throw new Error(
-        `Bad movement at index ${movement.id} (${movement.name}) : movementId ${movement.id} is not in CURATED_ARTIST_IDS`,
-      );
-    }
-  });
+  // MOVEMENTS.forEach((movement) => {
+  //   if (!CURATED_ARTIST_IDS.has(movement.id)) {
+  //     throw new Error(
+  //       `Bad movement at index ${movement.id} (${movement.name}) : movementId ${movement.id} is not in CURATED_ARTIST_IDS`,
+  //     );
+  //   }
+  // });
 }

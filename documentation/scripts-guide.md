@@ -18,6 +18,19 @@ All scripts live in `package.json` under `"scripts"`. Run any of them with `pnpm
 | `pnpm android`       | `expo start --android`   | Start and open on the Android emulator/device                              |
 | `pnpm build:android` | `expo export -p android` | Bundle like a release would, to catch build errors (not an APK)            |
 
+## Mocks
+
+Until the backend batches, `src/features/*/api.ts` returns fixtures from `src/shared/mocks/`. Set `EXPO_PUBLIC_MOCK_MODE` in `.env` to test each screen state:
+
+| Value          | Behavior                                 |
+| -------------- | ---------------------------------------- |
+| `ok` (default) | Fixtures after 400–800 ms                |
+| `slow`         | Fixtures after 3 s (loading states)      |
+| `error`        | Every call fails (error states)          |
+| `empty`        | Lists return no items (empty states)     |
+
+Restart with `pnpm start:clean` after changing it.
+
 ## Code quality
 
 | Script              | Runs                            | Use it                                  |

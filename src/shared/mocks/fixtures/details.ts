@@ -1,0 +1,191 @@
+import { type Binding } from "../../schemas/sparql";
+export const DETAIL_ROWS: Record<string, Record<string, Binding>[]> = {
+  Q9000005: [
+    {
+      workLabel: { type: "literal", value: "The Starry Night" },
+      creator: { type: "uri", value: "http://www.wikidata.org/entity/Q5582" },
+      creatorLabel: { type: "literal", value: "Vincent van Gogh" },
+      date: { type: "literal", value: "1889-01-01T00:00:00Z" },
+      image: { type: "uri", value: "https://picsum.photos/seed/5/800/640" },
+      movements: { type: "literal", value: "Post-Impressionism" },
+      movementIds: {
+        type: "literal",
+        value: "http://www.wikidata.org/entity/Q166713",
+      },
+      genres: { type: "literal", value: "landscape painting" },
+      materials: { type: "literal", value: "oil on canvas" },
+      collections: { type: "literal", value: "Museum of Modern Art, New York" },
+    },
+  ],
+  Q9000001: [
+    {
+      workLabel: { type: "literal", value: "Impression, Sunrise" },
+      creator: { type: "uri", value: "http://www.wikidata.org/entity/Q296" },
+      creatorLabel: { type: "literal", value: "Claude Monet" },
+      date: { type: "literal", value: "1872-01-01T00:00:00Z" },
+      image: { type: "uri", value: "https://picsum.photos/seed/1/800/611" },
+      movements: { type: "literal", value: "Impressionism" },
+      movementIds: {
+        type: "literal",
+        value: "http://www.wikidata.org/entity/Q40415",
+      },
+      genres: { type: "literal", value: "marine art" },
+      materials: { type: "literal", value: "oil on canvas" },
+      collections: { type: "literal", value: "Musée Marmottan Monet" },
+    },
+  ],
+  Q9000002: [
+    {
+      workLabel: {
+        type: "literal",
+        value: "Woman with a Parasol – Madame Monet and Her Son",
+      },
+      creator: { type: "uri", value: "http://www.wikidata.org/entity/Q296" },
+      creatorLabel: { type: "literal", value: "Claude Monet" },
+      date: { type: "literal", value: "1875-01-01T00:00:00Z" },
+      image: { type: "uri", value: "https://picsum.photos/seed/2/800/988" },
+      movements: { type: "literal", value: "Impressionism" },
+      movementIds: {
+        type: "literal",
+        value: "http://www.wikidata.org/entity/Q40415",
+      },
+      genres: { type: "literal", value: "genre painting" },
+      materials: { type: "literal", value: "oil on canvas" },
+      collections: {
+        type: "literal",
+        value: "National Gallery of Art, Washington",
+      },
+    },
+  ],
+  Q9000003: [
+    {
+      workLabel: { type: "literal", value: "Water Lilies" },
+      creator: { type: "uri", value: "http://www.wikidata.org/entity/Q296" },
+      creatorLabel: { type: "literal", value: "Claude Monet" },
+      date: { type: "literal", value: "1906-01-01T00:00:00Z" },
+      image: { type: "uri", value: "https://picsum.photos/seed/3/800/755" },
+      movements: { type: "literal", value: "Impressionism" },
+      movementIds: {
+        type: "literal",
+        value: "http://www.wikidata.org/entity/Q40415",
+      },
+      genres: { type: "literal", value: "landscape painting" },
+      materials: { type: "literal", value: "oil on canvas" },
+      collections: { type: "literal", value: "Art Institute of Chicago" },
+    },
+  ],
+  Q9000004: [
+    {
+      workLabel: { type: "literal", value: "The Magpie" },
+      creator: { type: "uri", value: "http://www.wikidata.org/entity/Q296" },
+      creatorLabel: { type: "literal", value: "Claude Monet" },
+      date: { type: "literal", value: "1869-01-01T00:00:00Z" },
+      image: { type: "uri", value: "https://picsum.photos/seed/4/800/548" },
+      movements: { type: "literal", value: "Impressionism" },
+      movementIds: {
+        type: "literal",
+        value: "http://www.wikidata.org/entity/Q40415",
+      },
+      genres: { type: "literal", value: "landscape painting" },
+      materials: { type: "literal", value: "oil on canvas" },
+      collections: { type: "literal", value: "Musée d'Orsay" },
+    },
+  ],
+  Q9000006: [
+    {
+      workLabel: { type: "literal", value: "Sunflowers" },
+      creator: { type: "uri", value: "http://www.wikidata.org/entity/Q5582" },
+      creatorLabel: { type: "literal", value: "Vincent van Gogh" },
+      date: { type: "literal", value: "1888-01-01T00:00:00Z" },
+      image: { type: "uri", value: "https://picsum.photos/seed/6/800/1013" },
+      movements: { type: "literal", value: "Post-Impressionism, modern art" },
+      movementIds: {
+        type: "literal",
+        value:
+          "http://www.wikidata.org/entity/Q166713,http://www.wikidata.org/entity/Q38166",
+      },
+      genres: { type: "literal", value: "still life" },
+      materials: { type: "literal", value: "oil on canvas" },
+      collections: { type: "literal", value: "National Gallery, London" },
+    },
+  ],
+  Q9000007: [
+    {
+      workLabel: { type: "literal", value: "Girl with a Pearl Earring" },
+      creator: { type: "uri", value: "http://www.wikidata.org/entity/Q41264" },
+      creatorLabel: { type: "literal", value: "Johannes Vermeer" },
+      date: { type: "literal", value: "1665-01-01T00:00:00Z" },
+      image: { type: "uri", value: "https://picsum.photos/seed/7/800/909" },
+      movements: { type: "literal", value: "" },
+      movementIds: { type: "literal", value: "" },
+      genres: { type: "literal", value: "tronie" },
+      materials: { type: "literal", value: "oil on canvas" },
+      collections: { type: "literal", value: "Mauritshuis" },
+    },
+  ],
+  Q9000008: [
+    {
+      workLabel: { type: "literal", value: "The Milkmaid" },
+      creator: { type: "uri", value: "http://www.wikidata.org/entity/Q41264" },
+      creatorLabel: { type: "literal", value: "Johannes Vermeer" },
+      date: { type: "literal", value: "1658-01-01T00:00:00Z" },
+      image: { type: "uri", value: "https://picsum.photos/seed/8/800/889" },
+      movements: { type: "literal", value: "Baroque" },
+      movementIds: {
+        type: "literal",
+        value: "http://www.wikidata.org/entity/Q37853",
+      },
+      genres: { type: "literal", value: "genre painting" },
+      materials: { type: "literal", value: "oil on canvas" },
+      collections: { type: "literal", value: "Rijksmuseum" },
+    },
+  ],
+  Q9000009: [
+    {
+      workLabel: { type: "literal", value: "The Calling of Saint Matthew" },
+      creator: { type: "uri", value: "http://www.wikidata.org/entity/Q42207" },
+      creatorLabel: { type: "literal", value: "Caravaggio" },
+      date: { type: "literal", value: "1600-01-01T00:00:00Z" },
+      image: { type: "uri", value: "https://picsum.photos/seed/9/800/755" },
+      movements: { type: "literal", value: "Baroque" },
+      movementIds: {
+        type: "literal",
+        value: "http://www.wikidata.org/entity/Q37853",
+      },
+      genres: { type: "literal", value: "religious art" },
+      materials: { type: "literal", value: "oil on canvas" },
+      collections: { type: "literal", value: "San Luigi dei Francesi" },
+    },
+  ],
+  Q9000010: [
+    {
+      workLabel: { type: "literal", value: "The Thinker" },
+      creator: { type: "uri", value: "http://www.wikidata.org/entity/Q30755" },
+      creatorLabel: { type: "literal", value: "Auguste Rodin" },
+      date: { type: "literal", value: "1904-01-01T00:00:00Z" },
+      image: { type: "uri", value: "https://picsum.photos/seed/10/800/1067" },
+      movements: { type: "literal", value: "Symbolism" },
+      movementIds: {
+        type: "literal",
+        value: "http://www.wikidata.org/entity/Q164800",
+      },
+      genres: { type: "literal", value: "sculpture" },
+      materials: { type: "literal", value: "bronze" },
+      collections: { type: "literal", value: "Musée Rodin" },
+    },
+  ],
+  Q9000011: [
+    {
+      workLabel: { type: "literal", value: "The Kiss" },
+      creator: { type: "uri", value: "http://www.wikidata.org/entity/Q30755" },
+      creatorLabel: { type: "literal", value: "Auguste Rodin" },
+      date: { type: "literal", value: "1882-01-01T00:00:00Z" },
+      image: { type: "uri", value: "https://picsum.photos/seed/11/800/1067" },
+      movements: { type: "literal", value: "" },
+      movementIds: { type: "literal", value: "" },
+      genres: { type: "literal", value: "" },
+      materials: { type: "literal", value: "" },
+      collections: { type: "literal", value: "" },
+    },
+  ],
+};
