@@ -1,3 +1,4 @@
+import { useAuth } from "@/shared/hooks/use-auth";
 import { auth, db } from "@/shared/services/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
@@ -23,11 +24,15 @@ async function testFirebase() {
 }
 
 export default function Home() {
+  const { user, signOut } = useAuth();
   return (
     <View className="flex-1 items-center justify-center bg-red-500">
       <Text>Edit src/app/(app)/(tabs)/index.tsx to edit this screen.</Text>
       <House size={24} color="black" />
       <Button onPress={() => testFirebase()}>Test Firebase</Button>
+      {/* TEMP: B1-06 auth test, remove before closing the ticket */}
+      <Text>Signed in as {user?.username}</Text>
+      <Button onPress={() => signOut()}>Sign out</Button>
     </View>
   );
 }
