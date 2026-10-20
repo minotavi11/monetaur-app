@@ -1,5 +1,13 @@
-import { Text } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { Text, View } from "react-native";
 
 export default function Artwork() {
-  return <Text>Artwork</Text>;
+  const { id } = useLocalSearchParams<{ id: string }>();
+
+  return (
+    <View className="flex-1 items-center justify-center gap-4">
+      <Text>{id}</Text>
+      {/* TODO: remove when the real screen lands (B3-01) */}
+    </View>
+  );
 }

@@ -1,5 +1,9 @@
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 
 export default function Register() {
-  return <Text>Register</Text>;
+  return (
+    <View className="flex-1 items-center justify-center gap-4">
+      <Text>Register</Text>
+    </View>
+  );
 }
