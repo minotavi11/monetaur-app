@@ -579,11 +579,11 @@ On success the mock `signIn` (#6) changes the auth state and the protected route
 
 | Component         | Location                                    | Notes                                                                                                                                                                                                  |
 | ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ScreenContainer` | `src/shared/components/ui/ScreenContainer`  | Safe-area insets, `background` color, default horizontal padding `4`. Props: `scrollable`, `centered` (vertically centers content), `stickyBottom`, `padded` (default true). Taps outside inputs dismiss the keyboard (`keyboardShouldPersistTaps="handled"`). |
-| `Logo`            | `src/shared/components/ui/Logo`             | Instrument Serif Italic (`font-logo`) with an oversized "M". Prop `size`: `"login"` (48/52, spacing −0.6, "M" 58 / −1.5) or `"topbar"` (30/34, −0.4, "M" 36 / −1). Art View uses `"topbar"` in #19.   |
-| `FormField`       | `src/shared/components/ui/FormField`        | Bridges a TanStack Form field to a HeroUI text field: label, input, helper text, first validation error. Props: `field`, `label`, `placeholder`, `helperText`, `secureToggle`, plus passthrough keyboard props. |
-| `FormError`       | `src/shared/components/ui/FormError`        | One line, `caption`, `danger`, centered. Renders nothing when there is no message.                                                                                                                      |
-| `Button`          | `src/shared/components/ui/Button`           | Wrapper over HeroUI `Button` that sets the project defaults. This issue adds the `primary` variant, `isLoading`, `isDisabled`, `fullWidth` and an optional leading `icon`. Later issues add secondary, ghost and destructive variants. |
+| `ScreenContainer` | `src/shared/components/layout/screen-container` | Safe-area insets, `background` color, default horizontal padding `4`. Props: `scrollable`, `centered` (vertically centers content), `padded` (default true). Taps outside inputs dismiss the keyboard (`keyboardShouldPersistTaps="handled"`). No sticky slots: the tab bar is pinned by the navigator and the sticky search strip lives in the Home list (#15). |
+| `Logo`            | `src/shared/components/ui/logo`             | Instrument Serif Italic (`font-logo`) with an oversized "M". Prop `size`: `"auth"` (48/52, spacing −0.6, "M" 58 / −1.5) or `"topbar"` (30/34, −0.4, "M" 36 / −1). Art View uses `"topbar"` in #19.   |
+| `FormField`       | `src/shared/components/ui/forms/form-field`        | Bridges a TanStack Form field to a HeroUI text field: label, input, helper text, first validation error. Props: `field`, `label`, `placeholder`, `helperText`, `secureToggle`, plus passthrough keyboard props. |
+| `FormError`       | `src/shared/components/ui/forms/form-error`        | One line, `caption`, `danger`, centered. Renders nothing when there is no message.                                                                                                                      |
+| `Button`          | `src/shared/components/ui/button`           | Wrapper over HeroUI `Button` that sets the project defaults. This issue adds the `primary` variant, `isLoading`, `isDisabled`, `fullWidth` and an optional leading `icon`. Later issues add secondary, ghost and destructive variants. |
 
 ## Implementation Notes
 
@@ -596,7 +596,7 @@ On success the mock `signIn` (#6) changes the auth state and the protected route
   - **Validation timing** (Doc §8.4.3): `onBlur` first, `onChange` after the field has shown an error (so it clears as soon as it is fixed), `onSubmit` as the final gate. Check the TanStack Form v1 docs for the cleanest way to do this and describe the choice in the PR.
   - Every rule's message comes from the schema (#2); the screen never overrides it.
 - **Login screen** (`src/app/(auth)/login.tsx`, logic in `src/features/auth/`). Layout is vertically centered (`ScreenContainer` with `centered`), 16px side padding:
-  1. `Logo` (`login` size), tagline "Your personal art gallery" (`body`, `muted`) 4px below
+  1. `Logo` (`auth` size), tagline "Your personal art gallery" (`body`, `muted`) 4px below
   2. 32px spacing
   3. **Email** field: label "Email", placeholder "you@example.com", `keyboardType="email-address"`, `autoCapitalize="none"`, `autoComplete="email"`, return key focuses the password field
   4. 16px spacing, **Password** field: label "Password", placeholder "Your password", visibility toggle, `autoComplete="password"`, return key submits
@@ -610,7 +610,7 @@ On success the mock `signIn` (#6) changes the auth state and the protected route
 
 ## Acceptance Criteria
 
-- [ ] `ScreenContainer`, `Logo`, `FormField`, `FormError` and `Button` live in `src/shared/components/ui/`, are typed, contain no Login-specific logic and are exported from `ui/index.ts`
+- [ ] `ScreenContainer` lives in `src/shared/components/layout/` (exported from `layout/index.ts`); `Logo`, `FormField`, `FormError` and `Button` live in `src/shared/components/ui/` (exported from `ui/index.ts`). All are typed and contain no Login-specific logic
 - [ ] Login matches the `Main.dc.html` frame (centered content, logo, tagline, spacing, placeholders)
 - [ ] Invalid email or empty password show the schema messages ("Enter a valid email", "Enter your password") after blur, and the message disappears as soon as it is fixed
 - [ ] The password toggle switches between hidden and visible and changes `Eye` / `EyeOff`
@@ -879,7 +879,7 @@ Make the feed behave properly while data is on its way or missing: skeletons on 
 | `Skeleton`          | `src/shared/components/ui/Skeleton`         | `default` fill, subtle pulse. Use the HeroUI `Skeleton` if #1 confirmed it exists; otherwise a small custom one. Props for size and radius.                                                  |
 | `FeedCardSkeleton`  | `src/features/artworks/components/`         | Exact shape of `ArtworkFeedCard`: image block (328 × 252 or 328 × 380, 16px radius), title bar (196), meta bar (124), a 24px circle for the heart. Text bars sit inside their real line height. |
 | `EmptyState`        | `src/shared/components/ui/EmptyState`       | Centered, 32px side padding, 8px between elements: 48px `muted` icon, title (`title`, 8px extra above), message (`body`, `muted`, max 2 lines), optional ghost action (8px extra above). Props: `icon`, `title`, `message`, `action`. |
-| Ghost `Button`      | `src/shared/components/ui/Button`           | New variant on the #8 `Button`: transparent, `foreground` label, `default` fill when pressed.                                                                                              |
+| Ghost `Button`      | `src/shared/components/ui/button`           | New variant on the #8 `Button`: transparent, `foreground` label, `default` fill when pressed.                                                                                              |
 
 ## Implementation Notes
 
@@ -1234,7 +1234,7 @@ The top part of the Art View screen: the top bar with the back button and logo, 
 
 | Component          | Location                                  | Notes                                                                                                                                       |
 | ------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Secondary `Button` | `src/shared/components/ui/Button`         | New variant on the #8 `Button`: `default` fill, `foreground` label, `default-pressed` when pressed. Used for the "Saved" state.            |
+| Secondary `Button` | `src/shared/components/ui/button`         | New variant on the #8 `Button`: `default` fill, `foreground` label, `default-pressed` when pressed. Used for the "Saved" state.            |
 | `ArtViewTopBar`    | `src/features/artworks/components/`       | 56px bar below the status bar: `BackButton` on the left, `Logo` (`topbar` size) absolutely centered. Kept feature-local because only Art View has a top bar. |
 
 ## Uses
@@ -1685,7 +1685,7 @@ A bottom sheet that permanently deletes the account after the user enters their 
 
 | Component            | Location                              | Notes                                                                                                                            |
 | -------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Destructive `Button` | `src/shared/components/ui/Button`     | New variant on the `Button`: `danger` fill, `accent-foreground` label, `accent-pressed` when pressed. Same loading and disabled states. |
+| Destructive `Button` | `src/shared/components/ui/button`     | New variant on the `Button`: `danger` fill, `accent-foreground` label, `accent-pressed` when pressed. Same loading and disabled states. |
 
 ## Uses
 
@@ -1720,7 +1720,7 @@ A bottom sheet that permanently deletes the account after the user enters their 
 
 ## Acceptance Criteria
 
-- [ ] The destructive `Button` variant lives in `src/shared/components/ui/Button` and is typed
+- [ ] The destructive `Button` variant lives in `src/shared/components/ui/button` and is typed
 - [ ] The sheet matches `DeleteAccount.dc.html`: red title, warning, password field with the placeholder text, destructive and ghost buttons
 - [ ] "Delete account" is disabled while the password is empty
 - [ ] A wrong password shows "Password is incorrect." under the field and nothing is deleted

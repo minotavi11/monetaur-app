@@ -1,20 +1,89 @@
-import { useAuth } from "@/shared/hooks/use-auth";
+import { useLoginForm } from "@/features/auth/use-login-form";
+import {
+  Button,
+  FormError,
+  FormField,
+  Logo,
+  ScreenContainer,
+} from "@/shared/components";
+import { useSelector } from "@tanstack/react-form";
 import { router } from "expo-router";
-import { Button } from "heroui-native";
-import { Text, View } from "react-native";
+import { useRef } from "react";
+import { Text, TextInput, View } from "react-native";
 
 export default function Login() {
-  const { signIn } = useAuth();
-  const handleSignIn = async () => {
-    await signIn("claude@giverny.fr", "monet1234");
-  };
+  const form = useLoginForm();
+  const passwordRef = useRef<TextInput>(null);
+  const isSubmitting = useSelector(form.store, (s) => s.isSubmitting);
+  const canSubmit = useSelector(form.store, (s) => s.canSubmit);
 
   return (
-    <View className="flex-1 items-center justify-center gap-4">
-      <Text>Login</Text>
-      {/* TODO: remove when the real screen lands (B2-01) */}
-      <Button onPress={handleSignIn}>SignIn</Button>
-      <Button onPress={() => router.push("/register")}>Go to Register</Button>
-    </View>
+    <ScreenContainer scrollable centered>
+      <View className="items-center">
+        <Logo size="auth" />
+        <Text className="typo-body text-muted mt-1">
+          Your personal art gallery
+        </Text>
+      </View>
+
+      <View className="mt-8">
+        <form.Field name="email">
+          {(field) => (
+            <FormField
+              field={field}
+              label="Email"
+              placeholder="you@example.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+              returnKeyType="next"
+              onSubmitEditing={() => passwordRef.current?.focus()}
+              isDisabled={isSubmitting}
+              submitBehavior="submit"
+            />
+          )}
+        </form.Field>
+      </View>
+
+      <View className="mt-4">
+        <form.Field name="password">
+          {(field) => (
+            <FormField
+              ref={passwordRef}
+              field={field}
+              label="Password"
+              placeholder="Your password"
+              autoCapitalize="none"
+              autoComplete="password"
+              returnKeyType="go"
+              onSubmitEditing={form.handleSubmit}
+              isDisabled={isSubmitting}
+              secureToggle
+            />
+          )}
+        </form.Field>
+      </View>
+
+      <FormError />
+
+      <Button
+        fullWidth
+        className="mt-6"
+        onPress={isSubmitting ? undefined : form.handleSubmit}
+        isLoading={isSubmitting}
+        isDisabled={!canSubmit}
+      >
+        Log in
+      </Button>
+
+      <Text
+        className="typo-body text-foreground mt-6 text-center"
+        onPress={() => router.push("/register")}
+        accessibilityRole="link"
+      >
+        Don&apos;t have an account?{" "}
+        <Text className="typo-body-strong">Sign up</Text>
+      </Text>
+    </ScreenContainer>
   );
 }

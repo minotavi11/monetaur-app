@@ -1,0 +1,357 @@
+# Learning Log
+
+What I've learned building Monetaur, how sure I am of each concept, and what's coming next. Updated at the end of every issue.
+
+## How to read it
+
+**Confidence**: how sure I am that I could write it again on my own, without help.
+
+| Mark | Meaning                                                   |
+| ---- | --------------------------------------------------------- |
+| ✅   | 100%: I can write and explain it cold                     |
+| 🟢   | 75%: I get it, small slips happen                         |
+| 🟡   | 50%: explained, used with help, not yet written alone     |
+| 🔴   | 0%: Claude wrote it, or I said I didn't get it            |
+| ❔   | not rated yet (I rate it myself)                          |
+
+**Evidence**: why the mark is what it is: who wrote it, what went wrong, what I said in chat.
+
+**Rules**
+
+- Anything Claude wrote for me starts at 🔴, even if it looks clear. The next issue that needs it, I write it.
+- If I say "I don't get it" or ask for the code, it drops to 🔴 or 🟡.
+- A mark goes up only after I write the concept again without help, in a later issue.
+- "Expected concepts" per issue are a forecast. They grow while working on the issue.
+
+---
+
+## Identified issues (repeated across issues)
+
+Patterns that keep coming back. Claude flags these **before** they happen.
+
+| #   | Pattern                                                                                                                                  | Seen in                                                                                                                                                                     | Habit to build                                                                         |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| I-1 | **One value vs an array.** Typing a single choice as `("a" \| "b")[]`.                                                                   | Logo `size`, Button `variant` (B2-01)                                                                                                                                       | Ask: "does this prop hold one thing or a list?" Only `edges` is a list.               |
+| I-2 | **Where does a value come from?** Inventing it, computing it, or taking it as a prop when it should be the other way.                     | `errorMessage` as a FormField prop; `field.state.isInvalid` (doesn't exist) twice; `isDisabled` computed from errors; `isDisabled` put into `secureTextEntry` (B2-01)        | Before writing a value, say its source: **prop from the screen**, **computed here**, or **library state**. |
+| I-3 | **Wrong place in the tree / file.** Right code, wrong spot.                                                                              | Spinner inside the Label (twice); `onSubmitEditing` on the wrong field; ternary outside its key in `style`; FormField code in FormError's file; hook in `shared/hooks` (B2-01); `own` / `base` outside `makeWorks` so `artistId` didn't exist; TODO at the top of the file instead of inside the function (B1-04); `await mockDelay()` at file top level, fonts + splash inside `AppProviders`, deleted the wrong lines in `signOut` (B1-06) | Read the JSX top-down and say what is **inside** what before saving.                  |
+| I-4 | **Classes and tokens that don't exist.** Missing prefix, gluestack names, hardcoded colors.                                              | `default` without `bg-`; `text-error-700`, `text-destructive`, `text-default-foreground`; `"white"` / `"black"` for the spinner (B2-01)                                       | Only tokens from `theme.css`, always with `bg-` / `text-` / `border-`.                |
+| I-5 | **Guessing API names instead of checking.**                                                                                              | `field.state.isInvalid`, Spinner `fill`, typo `isDIsabled` (B2-01); `{lenght.count}`, `colors` copied from the example, `throw` inside a ternary, a function call as an object key (B1-04) | Hover the type in the editor, or check the docs, before using a prop.                 |
+| I-6 | **Computed, then thrown away.** A value is built but never returned or stored.                                                           | `makeWorks(...)` called without saving the result, then called twice; `mockFail` Promise that never settles; `Array.from` without `return` (B1-04); `shouldDehydrateQuery` returned only on the `true` path (B1-06) | After each line that computes something, ask: **who uses this?** If nobody, return or store it. |
+| I-7 | **Signature doesn't match its contract.** Function takes different arguments than the ticket / type says.                               | `signUp(username, email, password)` instead of `signUp({ ... })`, in `api.ts` and again in the provider (B1-06)                                                                | Before writing a function, read its type or ticket line and copy the parameter shape exactly. |
+
+---
+
+# Past
+
+## B1 · Foundations (B1-01 to B1-07)
+
+Expected concepts: Expo Router file routing and layouts, protected routes, React context, `useState` / `useEffect`, Zod schemas, mock data layer, async/await, TanStack Query setup, theme tokens.
+
+> B1 was done before this log existed, so I rate these myself. Several of them came back in B2-01; those are marked. B1-04 and B1-06 were done with Claude, so their rows are rated from those chats (details in the tables below).
+
+| Concept                                                   | Confidence | Where                                                                                                                                                                     | Came back in                                                        |
+| --------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Expo Router: files are screens, `_layout` is a navigator  | ✅         | [src/app/](../src/app/)                                                                                                                                                   |                                                                     |
+| Route groups `(auth)` / `(app)` / `(tabs)`                | ✅         | [src/app/\_layout.tsx](../src/app/_layout.tsx)                                                                                                                            |                                                                     |
+| Protected routes (`Stack.Protected guard`)                | 🟡         | [src/app/\_layout.tsx:48-56](../src/app/_layout.tsx#L48-L56)                                                                                                              | Login → tabs switch with no manual navigation (B2-01)               |
+| Tabs with `tabBarIcon` render functions                   | ✅         | [(tabs)/\_layout.tsx](../src/app/%28app%29/%28tabs%29/_layout.tsx)                                                                                                       | Same idea as `form.Field`'s `{(field) => ...}` (B2-01)              |
+| React context + provider + guard hook                     | 🟡         | [use-auth.ts](../src/shared/hooks/use-auth.ts), [auth-provider.tsx](../src/features/auth/auth-provider.tsx)                                                             | `useAuth()` inside `useLoginForm` (B2-01)                           |
+| `useState`                                                | 🔴         | [auth-provider.tsx:6-9](../src/features/auth/auth-provider.tsx#L6-L9)                                                                                                    | Eye toggle in FormField (B2-01, 🔴 there)                           |
+| `useEffect`                                               | 🔴         | [src/app/\_layout.tsx:39-45](../src/app/_layout.tsx#L39-L45)                                                                                                              |                                                                     |
+| Providers nested in one place                             | 🟢         | [app-providers.tsx](../src/providers/app-providers.tsx)                                                                                                                   |                                                                     |
+| Fonts + splash screen                                     | 🔴         | [src/app/\_layout.tsx:29-47](../src/app/_layout.tsx#L29-L47)                                                                                                              | `font-logo` in the Logo (B2-01)                                     |
+| Zod schemas, `z.infer`, `.extend`, custom error messages  | ✅         | [primitives.ts](../src/shared/schemas/primitives.ts), [artwork.ts](../src/shared/schemas/artwork.ts), [auth.ts](../src/shared/schemas/auth.ts)                          | `LoginSchema` messages shown by FormField (B2-01)                   |
+| `.refine` for cross-field rules                           | 🟡         | [auth.ts:11-21](../src/shared/schemas/auth.ts#L11-L21)                                                                                                                    | Coming in B2-02 (confirm password)                                  |
+| `as const` + `(typeof X)[number]`                         | 🔴         | [mocks/config.ts:1-7](../src/shared/mocks/config.ts#L1-L7)                                                                                                                | Button `variants` (B2-01)                                           |
+| async / await, `Promise`, `setTimeout`                    | 🟡         | [mocks/config.ts:9-19](../src/shared/mocks/config.ts#L9-L19)                                                                                                              | `onSubmit: async` (B2-01)                                           |
+| Throwing errors with a `code`                             | 🟢         | [features/auth/api.ts:18-27](../src/features/auth/api.ts#L18-L27)                                                                                                         | Caught in `useLoginForm` (B2-01)                                    |
+| AsyncStorage (saved session)                              | 🟢         | [features/auth/api.ts](../src/features/auth/api.ts)                                                                                                                       |                                                                     |
+| TanStack Query client + persister                         | 🟡         | [query-client.ts](../src/shared/services/query-client.ts)                                                                                                                 | Coming in B3-01                                                     |
+| Pure utils with early returns                             | 🔴         | [format.ts](../src/shared/utils/format.ts), [image-url.ts](../src/shared/utils/image-url.ts)                                                                              | Same as FormError's `return null` (B2-01)                           |
+| Regex, `Set`, string normalizing                          | 🔴         | [search-tokens.ts](../src/shared/utils/search-tokens.ts), [wikidata-parsers.ts](../src/shared/schemas/wikidata-parsers.ts)                                               | Coming in B5-02 (saved search)                                      |
+| Theme tokens + `@utility typo-*`                          | ✅         | [theme.css](../src/theme.css)                                                                                                                                             | Every component in B2-01 (see I-4)                                  |
+| `useThemeColor` (single and array form)                   | ✅         | [app-tabs.tsx:8-12](../src/shared/components/layout/app-tabs/app-tabs.tsx#L8-L12)                                                                                       | Button spinner, FormField eye (B2-01)                               |
+| `useSafeAreaInsets`                                       | 🟢         | [app-tabs.tsx:13](../src/shared/components/layout/app-tabs/app-tabs.tsx#L13)                                                                                             | ScreenContainer (B2-01)                                             |
+| Spreading props `{...props}`                              | ✅         | [app-tabs.tsx:30-35](../src/shared/components/layout/app-tabs/app-tabs.tsx#L30-L35)                                                                                     | `{...rest}` in Button and FormField (B2-01)                         |
+| Barrel exports + `@/` path alias                          | ✅         | [components/index.ts](../src/shared/components/index.ts)                                                                                                                  | Every import in B2-01                                               |
+
+### B1-04 · Mock Data Layer & Utilities
+
+| Concept                                                   | Confidence | Evidence                                                                                                         | Where                                                                                                                                                          |
+| --------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Env var with an allowed list + default (`MOCK_MODE`)      | 🔴         | "Confused about the mock mode part", asked for the solution                                                      | [mocks/config.ts:1-7](../src/shared/mocks/config.ts#L1-L7)                                                                                                     |
+| Promise + `setTimeout` delay (`mockDelay`)                | 🟢         | Wrote it; first took `ms` as an argument and had a top-level `await`                                             | [mocks/config.ts:9-15](../src/shared/mocks/config.ts#L9-L15)                                                                                                   |
+| A Promise must settle (resolve or reject)                 | 🟡         | `mockFail` Promise never resolved in `ok` mode (I-6); explained only                                             | [mocks/config.ts:17-19](../src/shared/mocks/config.ts#L17-L19)                                                                                                 |
+| `throw` is a statement, not a value                       | 🟡         | Put `throw` inside a ternary (I-5); fixed with the `if` version                                                  | [mocks/config.ts:17-19](../src/shared/mocks/config.ts#L17-L19)                                                                                                 |
+| Mock vs fixture (behavior vs data)                        | 🟢         | Asked "so it's `wait` as an array with the mocks?"; got the waiter/food analogy                                  | [mocks/](../src/shared/mocks/)                                                                                                                                 |
+| Fixtures in wire format → `parseRows`                     | 🟡         | Wrote the first rows and the parse line; Claude filled the rest; typed `DETAIL_ROWS` as `Binding[]`              | [artworks.ts:97](../src/shared/mocks/fixtures/artworks.ts#L97), [details.ts:2](../src/shared/mocks/fixtures/details.ts#L2)                                    |
+| `Record<string, …>` for a keyed lookup                    | 🟡         | Shape of one row was wrong (`Binding` vs `Record<string, Binding>`); fixed after explanation                     | [details.ts:2](../src/shared/mocks/fixtures/details.ts#L2)                                                                                                     |
+| `.filter()` (like `WHERE`)                                | 🟡         | Asked "how exactly would filtering work?"; wrote it from the example                                             | [artworks.ts:105](../src/shared/mocks/fixtures/artworks.ts#L105)                                                                                               |
+| Parameter scope (only inside the function)                | 🟡         | `own` / `base` placed outside `makeWorks` (I-3); fixed after explanation                                         | [artworks.ts:101-106](../src/shared/mocks/fixtures/artworks.ts#L101-L106)                                                                                     |
+| `Array.from({ length })` + `%` to cycle                   | 🔴         | `{lenght.count}`, `colors` from the example; asked "where?" and got the full line                                | [artworks.ts:107](../src/shared/mocks/fixtures/artworks.ts#L107)                                                                                               |
+| Spread then override `{ ...x, id }`                       | 🟡         | Used from the example; same idea as `{ ...prev, x }` (🔴 owed from B2-01)                                        | [artworks.ts:111](../src/shared/mocks/fixtures/artworks.ts#L111)                                                                                               |
+| Arrow `=> ({ })` vs block body `=> { return }`            | 🔴         | Tried a function call as an object key; Claude wrote the block version                                           | [artworks.ts:107-112](../src/shared/mocks/fixtures/artworks.ts#L107-L112)                                                                                     |
+| `Map` as a lookup (`SOURCE_IDS`)                          | 🟡         | Wrote the export and the lookup from the steps                                                                   | [artworks.ts:99](../src/shared/mocks/fixtures/artworks.ts#L99), [api.ts:70](../src/features/artworks/api.ts#L70)                                              |
+| `?? []` fallback (a `Record` key may be missing)          | 🟢         | Dropped it once, then fixed it alone before the check                                                            | [api.ts:70](../src/features/artworks/api.ts#L70)                                                                                                               |
+| Pagination with `slice` + `hasMore`                       | 🟡         | Asked how page, page size and start fit together; wrote it after the table                                       | [api.ts:37-41](../src/features/artworks/api.ts#L37-L41)                                                                                                        |
+| Mock API function (delay → fail → empty → data)           | 🟢         | Wrote `getArtistWorks` with help, then `getMovementWorks` alone; result thrown away once (I-6)                   | [api.ts:22-63](../src/features/artworks/api.ts#L22-L63)                                                                                                        |
+| Detail pipeline (`parseRows` → `mergeDetailRows` → filter) | 🔴        | Asked Claude to finish `getArtwork` and `searchAll`                                                              | [api.ts:65-97](../src/features/artworks/api.ts#L65-L97)                                                                                                        |
+| Literal union for allowed values (`ImageWidth`)           | 🔴         | Claude wrote it                                                                                                  | [image-url.ts:1](../src/shared/utils/image-url.ts#L1)                                                                                                          |
+| Local-date math (`artistOfTheDay`)                        | 🔴         | Claude wrote it                                                                                                  | [artist-of-the-day.ts](../src/shared/utils/artist-of-the-day.ts)                                                                                               |
+
+**Identified issues in this issue:** I-3, I-5, I-6 (new).
+
+**Owed (🔴, I write these next time they come up):** the allowed-list env pattern, `Array.from` + `%`, arrow block body vs `({ })`, the detail pipeline in `getArtwork` / `searchAll`, `imageUrl`, `searchTokens`, the format helpers, `artistOfTheDay`.
+
+### B1-06 · Root Layout & Mock Auth
+
+| Concept                                                   | Confidence | Evidence                                                                                                         | Where                                                                                                                                                          |
+| --------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mock auth function (delay → error mode → lookup → throw)  | 🟢         | "I don't really know how to do this" → got `signIn`; wrote `signUp` from it; `await mockDelay()` at file top level once (I-3), typo `networkk` | [features/auth/api.ts:14-60](../src/features/auth/api.ts#L14-L60)                                                                                            |
+| `.find()` (like `SELECT ... WHERE`)                        | 🟢         | Got it at once ("so I'm checking if the user is right"); wrote the email check alone                             | [features/auth/api.ts:22,49](../src/features/auth/api.ts#L49)                                                                                                  |
+| Firebase-shaped errors `throw { code }`                   | 🟢         | Wrote all three from the example                                                                                 | [features/auth/api.ts:18-27](../src/features/auth/api.ts#L18-L27)                                                                                              |
+| Destructure to drop a field `{ password: _, ...user }`     | 🟡         | Stuck on it; then dropped `username` and returned the password                                                   | [features/auth/api.ts:28,57](../src/features/auth/api.ts#L57)                                                                                                  |
+| One object param vs separate args (`signUp({ ... })`)     | 🟡         | Wrote three args in `api.ts`, then again in the provider (I-7)                                                   | [features/auth/api.ts:33-41](../src/features/auth/api.ts#L33-L41), [auth-provider.tsx:22-26](../src/features/auth/auth-provider.tsx#L22-L26)                   |
+| AsyncStorage `setItem` / `removeItem` / `getItem` + JSON  | 🟢         | Wrote `signUp`, `signOut`, `getSession` from one example; typo `getsSession`                                     | [features/auth/api.ts:29,58,65,68-73](../src/features/auth/api.ts#L68-L73)                                                                                     |
+| Return type on an async function `: Promise<T>`           | 🟡         | Put the type after `return`; fixed after explanation                                                             | [features/auth/api.ts:68](../src/features/auth/api.ts#L68)                                                                                                     |
+| Context box + types (`createContext`, value type)         | 🔴         | Claude wrote it                                                                                                  | [use-auth.ts:3-17](../src/shared/hooks/use-auth.ts#L3-L17)                                                                                                     |
+| Guard hook (`useContext` + throw if outside provider)     | 🟢         | Wrote it alone, correct first try                                                                                | [use-auth.ts:19-23](../src/shared/hooks/use-auth.ts#L19-L23)                                                                                                   |
+| Provider: state + startup effect                          | 🔴         | Claude wrote it                                                                                                  | [auth-provider.tsx:6-15](../src/features/auth/auth-provider.tsx#L6-L15)                                                                                        |
+| Provider: wrapper functions that update state             | 🟡         | `signUp` from the model; `signOut` kept the useless `return u` and deleted the state lines (I-3)                 | [auth-provider.tsx:16-37](../src/features/auth/auth-provider.tsx#L16-L37)                                                                                      |
+| `import * as authApi` (namespace import)                  | 🟡         | Used from the example                                                                                            | [auth-provider.tsx:3](../src/features/auth/auth-provider.tsx#L3)                                                                                               |
+| QueryClient `gcTime` + AsyncStorage persister             | 🔴         | Claude wrote it                                                                                                  | [query-client.ts:5-13](../src/shared/services/query-client.ts#L5-L13)                                                                                          |
+| `persistOptions` + `shouldDehydrateQuery` filter          | 🟡         | Wrote it; `queryKey[0] \|\|` (always true), `"artworks"` typo, missing `false` branch, kept `if` around the `return` | [query-client.ts:15-25](../src/shared/services/query-client.ts#L15-L25)                                                                                        |
+| Return the condition instead of `if` → `true`/`false`     | 🟡         | Asked "why not use if?"; got it after the explanation                                                            | [query-client.ts:20-22](../src/shared/services/query-client.ts#L20-L22)                                                                                        |
+| Providers file outside `app/` (`AppProviders`)            | 🟢         | My idea from an old project; argued it; first draft had fonts, splash and duplicate setup inside (I-3)           | [app-providers.tsx](../src/providers/app-providers.tsx)                                                                                                        |
+| A hook can only read a context **inside** its provider    | 🔴         | Explained; got the `RootNavigator` shape from Claude after two tries                                             | [src/app/\_layout.tsx:20-28](../src/app/_layout.tsx#L20-L28)                                                                                                   |
+| Splash held until fonts **and** auth (`ready`)            | 🔴         | Renamed `loaded` to `ready` without the auth part; Claude wrote the block                                        | [src/app/\_layout.tsx:29-47](../src/app/_layout.tsx#L29-L47)                                                                                                   |
+| `fontError` fallback so the splash can't hang             | 🟢         | Brought it from my old project                                                                                   | [src/app/\_layout.tsx:37-41](../src/app/_layout.tsx#L37-L41)                                                                                                   |
+| `Stack.Protected` groups                                  | 🟡         | Left a plain `<Stack />` twice; wrote the `(app)` group from the `(auth)` model                                  | [src/app/\_layout.tsx:48-56](../src/app/_layout.tsx#L48-L56)                                                                                                   |
+| Temporary test buttons (try/catch, show `code`)           | 🔴         | Asked Claude to make them                                                                                        | [login.tsx](../src/app/%28auth%29/login.tsx)                                                                                                                   |
+| `git pull --rebase` after a rejected push                 | 🟡         | "Huh, I have to pull?!"; explained only                                                                          |                                                                                                                                                                |
+
+**Good arguments I made:** `AppProviders` in its own app-level folder for a clean, scalable root layout; handling `fontError` so a font failure can't freeze the splash.
+
+**Identified issues in this issue:** I-3, I-6, I-7 (new).
+
+**Owed (🔴, I write these next time they come up):** `createContext` + value type, provider state + startup effect, the persister setup, the `RootNavigator` split, the `ready` / splash block, try/catch test buttons.
+
+### B1-07 · Route Shells & Tab Bar
+
+| Concept                                                   | Confidence | Evidence                                                                                                         | Where                                                                                                                                                          |
+| --------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack layout without headers (`screenOptions`)            | 🟢         | Got the `(auth)` model; wrote `(app)` with its two `Stack.Screen` children alone, correct first try              | [(app)/\_layout.tsx](../src/app/%28app%29/_layout.tsx)                                                                                                         |
+| Stack screen over tabs vs a hidden tab                    | 🟡         | Asked "artworks will be views, so why a stack screen?"; explained (tab bar hidden, back to origin, history)      | [(app)/\_layout.tsx](../src/app/%28app%29/_layout.tsx)                                                                                                         |
+| Placeholder shells                                        | 🟡         | Asked "do I have to do this for every screen?"; copied Home's artwork button into every shell, auth ones too, where the guard blocks it (I-3) | [src/app/](../src/app/)                                                                                                                                        |
+| `router.push` with a URL path (groups not in the URL)     | 🟢         | Wrote `router.push("/register")` alone                                                                           | [login.tsx](../src/app/%28auth%29/login.tsx)                                                                                                                   |
+| Let the guard navigate after `signIn`                     | 🟡         | Wrote `(signIn("test@test.com", ...), router.push("/profile"))`: invented credentials (I-2), comma instead of `await`, manual push; fixed after explanation | [login.tsx:8-10](../src/app/%28auth%29/login.tsx#L8-L10)                                                                                                       |
+| TODO comments for temporary aids                          | 🟡         | Wrong ticket number, TODOs left where nothing was temporary, `TEMP: B1-06` kept after being told (I-3)           | [saved.tsx:9](../src/app/%28app%29/%28tabs%29/saved.tsx#L9)                                                                                                    |
+| `useLocalSearchParams` + destructuring `{ id }`           | 🟡         | Asked if it can go in a `Text`; missing import; put `{id}` inside a button that pushed the same route (I-3)      | [artwork/[id].tsx:5](../src/app/%28app%29/artwork/%5Bid%5D.tsx#L5)                                                                                             |
+| `Tabs.Screen` + `tabBarAccessibilityLabel` + `backBehavior` | 🟢       | Got Home as the model; wrote Saved and Profile alone, correct                                                    | [(tabs)/\_layout.tsx](../src/app/%28app%29/%28tabs%29/_layout.tsx)                                                                                             |
+| `tabBarIcon` with `focused`: ternary between two icons    | 🔴         | Destructured `focused` but never used it (I-6), asked "something like this?"; Claude gave the ternary            | [(tabs)/\_layout.tsx:12-17](../src/app/%28app%29/%28tabs%29/_layout.tsx#L12-L17)                                                                               |
+| `fill={focused ? color : "none"}`                         | 🟢         | Wrote the Heart alone; then changed active size to 28 without the spec saying so (I-2)                           | [(tabs)/\_layout.tsx:24-30](../src/app/%28app%29/%28tabs%29/_layout.tsx#L24-L30)                                                                               |
+| Wrapper around a navigator passing `children` (`AppTabs`) | 🔴         | My idea from an old project; Claude wrote the component                                                          | [app-tabs.tsx](../src/shared/components/layout/app-tabs/app-tabs.tsx)                                                                                          |
+| `useThemeColor` array form                                | 🔴         | Claude wrote it                                                                                                  | [app-tabs.tsx:8-12](../src/shared/components/layout/app-tabs/app-tabs.tsx#L8-L12)                                                                              |
+| `useSafeAreaInsets` (hook at the top)                     | 🟡         | Called the hook inline inside `tabBarStyle`; moved it up, but named the number `insets`                          | [app-tabs.tsx:13](../src/shared/components/layout/app-tabs/app-tabs.tsx#L13)                                                                                   |
+| `tabBarStyle`: height + inset, no border, no shadow       | 🟢         | Wrote it alone from the bullet list                                                                              | [app-tabs.tsx:23-29](../src/shared/components/layout/app-tabs/app-tabs.tsx#L23-L29)                                                                            |
+| Custom `tabBarButton` (`PlatformPressable`, no ripple)    | 🔴         | Spotted the ripple myself; Claude wrote the fix                                                                  | [app-tabs.tsx:30-36](../src/shared/components/layout/app-tabs/app-tabs.tsx#L30-L36)                                                                            |
+| Component folder + `index.ts` + barrels                   | 🟢         | My convention; wrote all barrels; got confused by a stale TS server error                                        | [components/index.ts](../src/shared/components/index.ts)                                                                                                       |
+| SVG with `react-native-svg` (`FilledHouse` door cut-out)  | 🔴         | Claude wrote it                                                                                                  | [filled-house.tsx](../src/shared/components/layout/filled-house/filled-house.tsx)                                                                              |
+| `ColorValue` vs `string`                                  | 🔴         | Hit the type error ("it's so weird"); Claude's typing mistake, explained                                         | [filled-house.tsx:6](../src/shared/components/layout/filled-house/filled-house.tsx#L6)                                                                         |
+| Ring with a gap (nested circles, transparent border)      | 🔴         | Explained, then asked for the whole component                                                                    | [tab-avatar.tsx](../src/shared/components/layout/tab-avatar/tab-avatar.tsx)                                                                                    |
+| `expo-image` takes `style`, not `className`               | 🔴         | Explained only (Uniwind maps RN core components)                                                                 | [tab-avatar.tsx:21-29](../src/shared/components/layout/tab-avatar/tab-avatar.tsx#L21-L29)                                                                      |
+
+**Good arguments I made:** tab bar and layout pieces in `shared/components/layout/` so `src/app/` stays routes-only; one folder + `index.ts` per component with barrels up the tree; the `AppTabs` wrapper from my old project; a DiceBear `lorelei` stand-in for the avatar instead of a plain circle.
+
+**Identified issues in this issue:** I-2, I-3, I-6.
+
+**Owed (🔴, I write these next time they come up):** the `focused` ternary, the `AppTabs` wrapper, `useThemeColor` array form, the `tabBarButton` override, the `FilledHouse` SVG, the ring-with-gap avatar, `ColorValue` typing.
+
+---
+
+# Present
+
+## B2-01 · Login View
+
+Expected concepts: safe-area insets, lookup objects, wrapper components, borrowing library prop types, variants vs states, conditional rendering, compound components, TanStack Form fields, controlled inputs, refs, form state, server errors on a field.
+
+### Components and layout
+
+| Concept                                                   | Confidence | Evidence                                                                                                         | Where                                                                                                                                                          |
+| --------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default prop values                                       | ✅         | Wrote them everywhere without help                                                                               | [screen-container.tsx:14-17](../src/shared/components/layout/screen-container/screen-container.tsx#L14-L17)                                                    |
+| Safe-area `edges` prop                                    | 🟢         | Wrote it; ternary slipped outside its key once, fixed it right away                                              | [screen-container.tsx:26-27](../src/shared/components/layout/screen-container/screen-container.tsx#L26-L27)                                                    |
+| Nested `<Text>` styling one part                          | ✅         | Understood at once                                                                                               | [logo/index.tsx](../src/shared/components/ui/logo/index.tsx)                                                                                                   |
+| Lookup object instead of ternaries                        | 🟢         | First tried a ternary; then wrote Logo `sizes` and Button `variants` alone                                       | [logo/index.tsx:6](../src/shared/components/ui/logo/index.tsx#L6), [button/index.tsx:26](../src/shared/components/ui/button/index.tsx#L26)                    |
+| String union types (one value)                            | 🟡         | Typed as an array twice (I-1)                                                                                    | [button/index.tsx:9](../src/shared/components/ui/button/index.tsx#L9)                                                                                          |
+| `as const`                                                | 🟡         | Used after explanation; already in B1 without noticing                                                           | [button/index.tsx:47](../src/shared/components/ui/button/index.tsx#L47)                                                                                        |
+| Template-literal `className` composition                  | 🟢         | Wrote it; I-4 slips                                                                                              | [button/index.tsx:56](../src/shared/components/ui/button/index.tsx#L56)                                                                                        |
+| `import { X as Y }` (name clash)                          | 🟢         | Asked why; got the SQL alias analogy                                                                             | [button/index.tsx:1](../src/shared/components/ui/button/index.tsx#L1)                                                                                          |
+| Variants (look) vs states (behavior)                      | ✅         | Proposed variants myself; argued it well                                                                         | [button/index.tsx:26-47](../src/shared/components/ui/button/index.tsx#L26-L47)                                                                                 |
+| Shared UI holds no business logic (`onPress` comes in)    | ✅         | "Exactly, that's what I said"                                                                                    | [button/index.tsx](../src/shared/components/ui/button/index.tsx)                                                                                               |
+| Wrapper component                                         | 🟢         | Built the Button wrapper                                                                                         | [button/index.tsx](../src/shared/components/ui/button/index.tsx)                                                                                               |
+| `Omit<ComponentProps<typeof X>, "...">`                   | 🟡         | "I don't get it", "genuinely new"; asked for the code; reused it in FormField                                    | [button/index.tsx:5-7](../src/shared/components/ui/button/index.tsx#L5-L7), [form-field.tsx:7-8](../src/shared/components/ui/forms/form-field/form-field.tsx#L7-L8) |
+| `...rest`: collect, then spread first                     | 🟡         | "I don't get the rest part", asked for the whole thing; did it alone in FormField                                | [button/index.tsx:24,53](../src/shared/components/ui/button/index.tsx#L53), [form-field.tsx:24,48](../src/shared/components/ui/forms/form-field/form-field.tsx#L48) |
+| Discriminated-union TS error (`feedbackVariant`)          | 🔴         | Claude found and fixed it                                                                                        | [button/index.tsx:7,54](../src/shared/components/ui/button/index.tsx#L54)                                                                                      |
+| Conditional rendering `{cond && <X />}`                   | 🟢         | Used it correctly in several places                                                                              | [button/index.tsx:64](../src/shared/components/ui/button/index.tsx#L64)                                                                                        |
+| Overlay that keeps width (`opacity-0` + `absolute`)       | 🟡         | Spinner placed inside the Label twice (I-3)                                                                      | [button/index.tsx:58-64](../src/shared/components/ui/button/index.tsx#L58-L64)                                                                                 |
+| Leading icon as a `ReactNode` prop                        | 🔴         | Claude wrote it                                                                                                  | [button/index.tsx:58](../src/shared/components/ui/button/index.tsx#L58)                                                                                        |
+| `return null` vs an empty element                         | ✅         | "OOOH I GET IT"                                                                                                  | [form-error.tsx:7](../src/shared/components/ui/forms/form-error/form-error.tsx#L7)                                                                             |
+| Field error vs form-level error                           | 🟢         | First merged them; now clear                                                                                     | [form-error.tsx](../src/shared/components/ui/forms/form-error/form-error.tsx), [form-field.tsx:31](../src/shared/components/ui/forms/form-field/form-field.tsx#L31) |
+| Compound components (`TextField`, `Label.Text`, `InputGroup`) | 🟢     | Asked "do I change every input?"; then understood one component serves all fields                                | [form-field.tsx:36-78](../src/shared/components/ui/forms/form-field/form-field.tsx#L36-L78)                                                                   |
+| Overriding library styles with `className`                | 🟡         | `border-muted`, duplicate `focus:` outside the ternary                                                           | [form-field.tsx:50-52](../src/shared/components/ui/forms/form-field/form-field.tsx#L50-L52)                                                                   |
+| `useState` toggle                                         | 🔴         | Claude wrote the eye toggle                                                                                      | [form-field.tsx:32](../src/shared/components/ui/forms/form-field/form-field.tsx#L32)                                                                          |
+| Pressable + accessibility label                           | 🔴         | Claude wrote it                                                                                                  | [form-field.tsx:56-67](../src/shared/components/ui/forms/form-field/form-field.tsx#L56-L67)                                                                   |
+| Props passed in vs computed inside (`isDisabled`)         | 🟡         | Computed it from errors, then put it in `secureTextEntry` (I-2)                                                  | [form-field.tsx:23,36](../src/shared/components/ui/forms/form-field/form-field.tsx#L36)                                                                       |
+
+### Forms
+
+| Concept                                                   | Confidence | Evidence                                                                                                         | Where                                                                                                                                                          |
+| --------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reading field state (`meta.errors`, `isBlurred`, `submissionAttempts`) | 🟡 | Invented `field.state.isInvalid` twice; got it after the steps                                                  | [form-field.tsx:26-31](../src/shared/components/ui/forms/form-field/form-field.tsx#L26-L31)                                                                   |
+| Number in `&&` renders `0` (crash in RN)                  | 🟡         | Explained only                                                                                                   | [form-field.tsx:26](../src/shared/components/ui/forms/form-field/form-field.tsx#L26)                                                                          |
+| Controlled input (`value`, `onChangeText`, `onBlur`)      | 🟢         | Wrote it straight away                                                                                           | [form-field.tsx:44-46](../src/shared/components/ui/forms/form-field/form-field.tsx#L44-L46)                                                                   |
+| `useForm` (defaults, validators, `onSubmit`)              | 🟡         | "Did I create a function named like that?"; wrote it from the example                                            | [use-login-form.ts:7-13](../src/features/auth/use-login-form.ts#L7-L13)                                                                                        |
+| Validation timing (show after blur or submit)             | 🟡         | Explained, not argued yet                                                                                        | [use-login-form.ts:9-13](../src/features/auth/use-login-form.ts#L9-L13), [form-field.tsx:30](../src/shared/components/ui/forms/form-field/form-field.tsx#L30) |
+| `shared/` vs `features/` (where logic lives)              | 🟡         | Hook landed in `shared/hooks` (I-3)                                                                              | [features/auth/](../src/features/auth/)                                                                                                                        |
+| `form.Field` render function                              | 🟢         | Wrote both fields in my draft                                                                                    | [login.tsx:30-64](../src/app/%28auth%29/login.tsx#L30-L64)                                                                                                     |
+| Screen layout with spacing classes                        | 🔴         | Claude wrote the final layout                                                                                    | [login.tsx](../src/app/%28auth%29/login.tsx)                                                                                                                   |
+| Keyboard props via `...rest`                              | 🟢         | Wrote them; one prop on the wrong field (I-3)                                                                    | [login.tsx:30-64](../src/app/%28auth%29/login.tsx#L30-L64)                                                                                                     |
+| `useRef` + `.focus()`                                     | 🟡         | Ref attached to nothing, focus on the wrong field, then fixed                                                    | [login.tsx:16,40](../src/app/%28auth%29/login.tsx#L40)                                                                                                         |
+| `useSelector(form.store, ...)`                            | 🟢         | Wrote it; caught the deprecated `useStore` warning                                                               | [login.tsx:17-18](../src/app/%28auth%29/login.tsx#L17-L18)                                                                                                     |
+| try / catch around an async call                          | 🔴         | Claude wrote it                                                                                                  | [use-login-form.ts:24-38](../src/features/auth/use-login-form.ts#L24-L38)                                                                                      |
+| Server error on a field (`setFieldMeta`, `onServer`)      | 🔴         | Claude wrote it                                                                                                  | [use-login-form.ts:29](../src/features/auth/use-login-form.ts#L29)                                                                                             |
+| Immutable update `{ ...prev, x }`                         | 🔴         | Claude wrote it                                                                                                  | [use-login-form.ts:17-20](../src/features/auth/use-login-form.ts#L17-L20)                                                                                      |
+| Form `listeners.onChange`                                 | 🔴         | Claude wrote it                                                                                                  | [use-login-form.ts:14-22](../src/features/auth/use-login-form.ts#L14-L22)                                                                                      |
+
+**Good arguments I made:** dropping `stickyBottom` (the ticket was wrong); keeping my folder structure over the ticket's; Logo size `"auth"` because Register reuses it; variants over a fully custom Button.
+
+**Identified issues in this issue:** I-1, I-2, I-3, I-4, I-5 (see the table at the top).
+
+**Owed (🔴, I write these next time they come up):** the eye toggle (`useState` + Pressable), the button icon slot, try/catch + `setFieldMeta` + listener, the Login layout.
+
+**Decisions (for the PR):**
+
+- `ScreenContainer` lives in `shared/components/layout/`, and the other four in `ui/` with kebab-case folders. The ticket and GitHub issues #8, #13, #19 and #26 were updated to match.
+- No `stickyBottom`: the tab bar is pinned by the navigator, and the sticky search lives in the Home list (#15). Removed from the ticket and GitHub #8.
+- `ScreenContainer` gets an `edges` prop (default `["top", "bottom"]`). Tab screens pass `["top"]` because the tab bar owns the bottom inset (issue line 3704–3708).
+- Logo size is `"auth"`, not `"login"`, because Register reuses it. The ticket and GitHub #8 were updated to match.
+- Button: all four variants are typed, but only `primary` is finished. `feedbackVariant="none"`: pressed means a colour change only, with no HeroUI scale or highlight.
+- Loading keeps the button width by hiding the label with `opacity-0` and overlaying an `absolute` spinner.
+- Validation timing: `LoginSchema` runs on change, blur and submit, and FormField shows errors only after blur (`isBlurred`) or a submit attempt. So there are no errors on first typing, errors appear on leaving the field, and they clear as soon as the value is fixed.
+- The button uses `canSubmit`, so it stays disabled until both fields are valid.
+- The wrong-password error goes into the password field's `errorMap.onServer` via `setFieldMeta`, and a form `listeners.onChange` clears it.
+- **Still to test on the phone:** the pressed colour (`active:`), the label staying black when invalid, and the keyboard-open layout.
+
+---
+
+# Future
+
+Expected concepts are a forecast. **Seen** means it's already in this log, so I write it cold.
+
+## B2-02 · Register View
+
+Expected concepts: cross-field validation (`confirmPassword` re-checks when `password` changes), field `listeners` / `onChangeListenTo`, `BackButton` with `router.back()`, `ChevronLeft` icon, helper text replaced by the error.
+Seen: ScreenContainer, FormField, FormError, Button, `useForm`, `form.Field`, refs + return key, `useSelector`, try/catch + server error on a field (🔴 owed), the screen layout (🔴 owed).
+
+## B2-03 · Auth Error Mapping
+
+Expected concepts: a pure mapping function with a lookup table, a typed `context` union, a result object `{ target, message }`, applying it to the form (field or form-level).
+To argue: TanStack offers two ways to set server errors (`setFieldMeta` vs an `onSubmitAsync` validator that returns field errors). I pick one with arguments.
+Seen: lookup object, string unions, server error on a field (🔴), FormError.
+
+## B2-04 · Auth Navigation & Back Rules
+
+Expected concepts: the navigation stack, Android hardware back, resetting the stack on auth change, keyboard closing before back.
+Seen: protected routes (B1), `router.push`.
+
+## B3-01 · Home View: Artist of the Day
+
+Expected concepts: TanStack Query hooks (`useInfiniteQuery`), query keys, `FlashList`, `expo-image`, image aspect ratio from `onLoad`, splitting a screen into feature components.
+Seen: TanStack Query client (B1), mock API (B1), ScreenContainer `edges`.
+
+## B3-02 · Home Loading, Error & Empty States
+
+Expected concepts: query status (`isPending`, `isError`), `Skeleton`, a reusable `EmptyState`, retry with `refetch`.
+Seen: ghost Button variant (stubbed in B2-01), conditional rendering.
+
+## B3-03 · Saving Artworks from the Feed
+
+Expected concepts: shared saved-ids store with subscribers, optimistic UI, double-tap gesture (Gesture Handler), a Reanimated scale bump, toast.
+Seen: context (B1), `useState`.
+
+## B3-04 · Search Bar & Hero Collapse
+
+Expected concepts: Reanimated scroll handler, shared values, interpolation, a pinned header with a shadow, `SearchBar` as a controlled input.
+Seen: controlled input, compound components.
+
+## B3-05 · Movement Mode & Movements Sheet
+
+Expected concepts: bottom sheet, screen "mode" state, a removable `Chip`.
+
+## B3-06 · Search Mode
+
+Expected concepts: debouncing input, search queries, empty results, keyboard handling in lists.
+
+## B3-07 · Home Mode Transitions & Back Rules
+
+Expected concepts: `BackHandler`, back behavior that depends on state, focus effects.
+
+## B4-01 · Art View: Top Bar, Image & Save
+
+Expected concepts: dynamic routes and `useLocalSearchParams`, extracting a shared `ArtworkImage`, secondary Button variant with an icon.
+Seen: Logo `topbar`, BackButton (B2-02), Button `icon` (🔴 owed).
+
+## B4-02 · Art View: Details, Loading & Errors
+
+Expected concepts: detail query, `DetailRow`, skeleton and error states for one item.
+
+## B5-01 · Saved View: Masonry & Count
+
+Expected concepts: `FlashList` masonry, a small `PageHero`, infinite paging, cache invalidation.
+
+## B5-02 · Saved Search & Movement Filter
+
+Expected concepts: filtering with search tokens, reusing SearchBar and MovementSheet.
+Seen: search tokens util (B1).
+
+## B5-03 · Saved Loading, Empty & Error States
+
+Expected concepts: reuse of the B3-02 states.
+
+## B6-01 · Profile View
+
+Expected concepts: `Avatar`, `SettingsRow` with a destructive variant, signing out.
+Seen: lookup-object variants.
+
+## B6-02 · Change Password Sheet
+
+Expected concepts: extracting a shared `AppSheet`, a form inside a sheet, reauthentication (mock), toast.
+Seen: the whole Login form pipeline, `mapAuthError` (B2-03).
+
+## B6-03 · Delete Account Sheet
+
+Expected concepts: destructive Button variant, "disabled until valid", a dangerous action flow.
+
+## B6-04 · FE Review & Mock Smoke Test
+
+Expected concepts: reviewing my own code against the spec, testing every mock mode.
+
+## B7-01 to B7-06 · Wikidata
+
+Expected concepts: `fetch` with timeouts (`AbortController`), SPARQL queries, parsing responses with Zod, real paging, cancelling stale searches, cache rules.
+Seen: Zod schemas and parsers (B1), mock API shapes (B1).
+
+## B8-01 to B8-07 · Firebase
+
+Expected concepts: Firebase Auth (`onAuthStateChanged`), Firestore documents, `writeBatch`, `serverTimestamp`, query cursors, reauthentication, deleting a user, security rules and indexes.
+Seen: auth context (B1), thrown error codes (B1), `mapAuthError` (B2-03).
+
+## B9-01 to B9-06 · Polish & Release
+
+Expected concepts: removing mocks and dead code, offline / slow edge cases, performance (`memo`, `useMemo`, `useCallback`, list tuning), accessibility (labels, roles, live regions, font scale), app icon and splash, EAS release builds.
+
+## B10-01 to B10-15 · Component Refactors
+
+Expected concepts: extracting reusable components (Form, Hero, SearchBar, BottomSheet, Toast, TopBar…), compound component APIs, an overlay host, an `ErrorBoundary`, navigation shell rules.
+Seen: compound components, wrapper + `...rest`, lookup-object variants.

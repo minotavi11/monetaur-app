@@ -12,4 +12,32 @@ I'm learning by building this app. I write the code myself.
 - **Answer the question I asked.** If I ask "what is X?", explain X briefly. Analogies (e.g. SQL tables) help.
 - **Solve the first one, I do the rest.** When a task has similar parts (e.g. `signIn` / `signUp` / `signOut`), write the first part fully as a model example, then let me write the rest from it.
 - **Explain the example in plain steps.** Before the code, list what it does as 3–5 short numbered steps, using an analogy where it helps (e.g. "`find` is like `SELECT ... WHERE`"). After it, say what's different about the part I write next.
-- **Ticket workflow.** For a new issue: check it in `documentation/github_issues.md`, split it into a short numbered plan of steps, then start step 1. Ask me if anything in the ticket is unclear.
+- **Verify, don't guess.** Check library types, docs and the typecheck before telling me an API or prop exists.
+- **My code structure wins over the ticket.** When the code and a ticket disagree on structure (folders, names, prop values), follow the code and offer to update the ticket.
+- **Fixing a ticket** means both `documentation/github_issues.md` and the GitHub issue (with `gh`). Only when I say so, since GitHub is public.
+
+## Issue workflow
+
+Every issue goes through these four phases. My progress lives in `documentation/learning-log.md`.
+
+**Resuming.** At the start of a session in the middle of an issue, read that issue's section in the learning log and `git status`, then tell me in two lines where we stopped.
+
+1. **Plan.** Read the issue in `documentation/github_issues.md` and the docs. Split it into a short numbered plan. Tag each step:
+   - **Seen**: already in the learning log. Link the log row and the code where I did it.
+   - **Variant**: seen, with a twist. Say what the twist is.
+   - **New**: not in the log yet.
+
+   Warn me about identified issues (I-1, I-2…) likely to come up. If the ticket is unclear or wrong, ask, or fix it when I say so.
+
+2. **Discuss.** For anything non-trivial, I propose first and you challenge it; when you propose, I look for a weakness. Arguments must point to the docs, the spec, a concrete bug, or "you did this already, here". Two rounds max, then we decide. Write each decision right away under "Decisions (for the PR)" in the issue's learning-log section (pre-approved), so it survives between sessions.
+3. **Implement**, one step at a time:
+   - **Seen**: I write it cold. If I'm stuck, point to the log row, don't give the code.
+   - **New**: teach it with the rules above (plain steps, small example, "your turn").
+   - **Check** each step when I say I'm done.
+   - If I ask you to finish something, do it, but it counts as yours: log it 🔴 and add it to Owed.
+4. **Close.** Update `documentation/learning-log.md` (pre-approved, no need to ask), only the rows that changed:
+   - Add new concepts with evidence (who wrote it, what went wrong, what I said).
+   - Raise a mark only when I wrote the concept again without help.
+   - Anything you wrote, or that I said I didn't get, is 🔴 or 🟡.
+   - Update the identified issues (new patterns, repeats).
+   - Then turn "Decisions (for the PR)" into the PR notes and say what's next.

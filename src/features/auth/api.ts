@@ -5,9 +5,9 @@ const SESSION_KEY = "auth.session";
 
 const users = [
   {
-    username: "claude.monet",
-    email: "claude@giverny.fr",
-    password: "monet1234",
+    username: "tavi",
+    email: "tavi@gmail.com",
+    password: "tavi1234",
   },
 ];
 

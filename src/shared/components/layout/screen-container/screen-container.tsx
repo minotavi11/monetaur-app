@@ -7,12 +7,14 @@ export type ScreenContainerProps = {
   scrollable?: boolean;
   centered?: boolean;
   padded?: boolean;
+  edges?: ("top" | "bottom")[];
 };
 export function ScreenContainer({
   children,
   scrollable = false,
   centered = false,
   padded = true,
+  edges = ["top", "bottom"],
 }: ScreenContainerProps) {
   const insets = useSafeAreaInsets();
   return scrollable ? (
@@ -21,15 +23,18 @@ export function ScreenContainer({
       keyboardShouldPersistTaps="handled"
       contentContainerClassName={`grow ${padded ? "px-4" : ""} ${centered ? "justify-center" : ""}`}
       contentContainerStyle={{
-        paddingTop: insets.top,
-        paddingBottom: insets.bottom,
+        paddingTop: edges.includes("top") ? insets.top : 0,
+        paddingBottom: edges.includes("bottom") ? insets.bottom : 0,
       }}
     >
       {children}
     </ScrollView>
   ) : (
     <View
-      style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
+      style={{
+        paddingTop: edges.includes("top") ? insets.top : 0,
+        paddingBottom: edges.includes("bottom") ? insets.bottom : 0,
+      }}
       className={`bg-background ${padded ? "px-4" : ""} flex-1 ${centered ? "justify-center" : ""}`}
     >
       {children}

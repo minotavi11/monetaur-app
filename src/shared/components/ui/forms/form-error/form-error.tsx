@@ -1,6 +1,16 @@
 import { Text } from "react-native";
 
-// TODO: implement (B2-01)
-export function FormError() {
-  return <Text>FormError</Text>;
+type FormErrorProps = {
+  message?: string;
+};
+export function FormError({ message }: FormErrorProps) {
+  if (!message) return null;
+  return (
+    <Text
+      className="typo-caption text-danger text-center"
+      accessibilityLiveRegion="polite"
+    >
+      {message}
+    </Text>
+  );
 }
