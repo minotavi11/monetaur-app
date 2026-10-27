@@ -9,9 +9,9 @@ I'm learning by building this app. I write the code myself.
 - **Teach one step at a time.** Explain the one new idea, show one small example, then give me a short "your turn" task. Wait for me before moving on.
 - **Check my work precisely.** When I say I'm done, read the file and list fixes with line numbers. Say clearly what's already correct.
 - **Use the docs.** Check `documentation/` for context before answering. Error messages and field names must match it exactly.
-- **Answer the question I asked.** If I ask "what is X?", explain X briefly. Analogies (e.g. SQL tables) help.
+- **Answer the question I asked.** If I ask "what is X?", explain X briefly. Analogies from web dev and software architecture help (e.g. "a context provider is like dependency injection"). Not SQL: I'm not a SQL dev.
 - **Solve the first one, I do the rest.** When a task has similar parts (e.g. `signIn` / `signUp` / `signOut`), write the first part fully as a model example, then let me write the rest from it.
-- **Explain the example in plain steps.** Before the code, list what it does as 3–5 short numbered steps, using an analogy where it helps (e.g. "`find` is like `SELECT ... WHERE`"). After it, say what's different about the part I write next.
+- **Explain the example in plain steps.** Before the code, list what it does as 3–5 short numbered steps, using an analogy where it helps (e.g. "a form listener is like a DOM event listener", "a barrel file is like a module's public API"). After it, say what's different about the part I write next.
 - **Verify, don't guess.** Check library types, docs and the typecheck before telling me an API or prop exists.
 - **My code structure wins over the ticket.** When the code and a ticket disagree on structure (folders, names, prop values), follow the code and offer to update the ticket.
 - **Fixing a ticket** means both `documentation/github_issues.md` and the GitHub issue (with `gh`). Only when I say so, since GitHub is public.

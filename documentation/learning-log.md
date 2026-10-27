@@ -32,12 +32,13 @@ Patterns that keep coming back. Claude flags these **before** they happen.
 | #   | Pattern                                                                                                                                  | Seen in                                                                                                                                                                     | Habit to build                                                                         |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | I-1 | **One value vs an array.** Typing a single choice as `("a" \| "b")[]`.                                                                   | Logo `size`, Button `variant` (B2-01)                                                                                                                                       | Ask: "does this prop hold one thing or a list?" Only `edges` is a list.               |
-| I-2 | **Where does a value come from?** Inventing it, computing it, or taking it as a prop when it should be the other way.                     | `errorMessage` as a FormField prop; `field.state.isInvalid` (doesn't exist) twice; `isDisabled` computed from errors; `isDisabled` put into `secureTextEntry` (B2-01)        | Before writing a value, say its source: **prop from the screen**, **computed here**, or **library state**. |
-| I-3 | **Wrong place in the tree / file.** Right code, wrong spot.                                                                              | Spinner inside the Label (twice); `onSubmitEditing` on the wrong field; ternary outside its key in `style`; FormField code in FormError's file; hook in `shared/hooks` (B2-01); `own` / `base` outside `makeWorks` so `artistId` didn't exist; TODO at the top of the file instead of inside the function (B1-04); `await mockDelay()` at file top level, fonts + splash inside `AppProviders`, deleted the wrong lines in `signOut` (B1-06) | Read the JSX top-down and say what is **inside** what before saving.                  |
+| I-2 | **Where does a value come from?** Inventing it, computing it, or taking it as a prop when it should be the other way.                     | `errorMessage` as a FormField prop; `field.state.isInvalid` (doesn't exist) twice; `isDisabled` computed from errors; `isDisabled` put into `secureTextEntry` (B2-01); `onPress?: boolean` (B2-02)        | Before writing a value, say its source: **prop from the screen**, **computed here**, or **library state**. |
+| I-3 | **Wrong place in the tree / file.** Right code, wrong spot.                                                                              | Spinner inside the Label (twice); `onSubmitEditing` on the wrong field; ternary outside its key in `style`; FormField code in FormError's file; hook in `shared/hooks` (B2-01); `own` / `base` outside `makeWorks` so `artistId` didn't exist; TODO at the top of the file instead of inside the function (B1-04); `await mockDelay()` at file top level, fonts + splash inside `AppProviders`, deleted the wrong lines in `signOut` (B1-06); BackButton classes on the icon, listener left on `password`, one ref on two fields, TODO at the file top again (B2-02) | Read the JSX top-down and say what is **inside** what before saving.                  |
 | I-4 | **Classes and tokens that don't exist.** Missing prefix, gluestack names, hardcoded colors.                                              | `default` without `bg-`; `text-error-700`, `text-destructive`, `text-default-foreground`; `"white"` / `"black"` for the spinner (B2-01)                                       | Only tokens from `theme.css`, always with `bg-` / `text-` / `border-`.                |
 | I-5 | **Guessing API names instead of checking.**                                                                                              | `field.state.isInvalid`, Spinner `fill`, typo `isDIsabled` (B2-01); `{lenght.count}`, `colors` copied from the example, `throw` inside a ternary, a function call as an object key (B1-04) | Hover the type in the editor, or check the docs, before using a prop.                 |
 | I-6 | **Computed, then thrown away.** A value is built but never returned or stored.                                                           | `makeWorks(...)` called without saving the result, then called twice; `mockFail` Promise that never settles; `Array.from` without `return` (B1-04); `shouldDehydrateQuery` returned only on the `true` path (B1-06) | After each line that computes something, ask: **who uses this?** If nobody, return or store it. |
-| I-7 | **Signature doesn't match its contract.** Function takes different arguments than the ticket / type says.                               | `signUp(username, email, password)` instead of `signUp({ ... })`, in `api.ts` and again in the provider (B1-06)                                                                | Before writing a function, read its type or ticket line and copy the parameter shape exactly. |
+| I-7 | **Signature doesn't match its contract.** Function takes different arguments than the ticket / type says.                               | `signUp(username, email, password)` instead of `signUp({ ... })`, in `api.ts` and again in the provider (B1-06); `signUp(email, password, username)` in `useRegisterForm` (B2-02) | Before writing a function, read its type or ticket line and copy the parameter shape exactly. |
+| I-8 | **Paraphrasing copy instead of copying it.** UI text written from memory or carried over from a similar screen.                         | "Email is already in use.", "Sign in", Login placeholders on Register, `3-20 … - and .` with a hyphen instead of `_` (B2-02)                                                 | Copy-paste every label, placeholder, helper and error from the ticket / docs. Never retype them. |
 
 ---
 
@@ -61,7 +62,7 @@ Expected concepts: Expo Router file routing and layouts, protected routes, React
 | Providers nested in one place                             | 🟢         | [app-providers.tsx](../src/providers/app-providers.tsx)                                                                                                                   |                                                                     |
 | Fonts + splash screen                                     | 🔴         | [src/app/\_layout.tsx:29-47](../src/app/_layout.tsx#L29-L47)                                                                                                              | `font-logo` in the Logo (B2-01)                                     |
 | Zod schemas, `z.infer`, `.extend`, custom error messages  | ✅         | [primitives.ts](../src/shared/schemas/primitives.ts), [artwork.ts](../src/shared/schemas/artwork.ts), [auth.ts](../src/shared/schemas/auth.ts)                          | `LoginSchema` messages shown by FormField (B2-01)                   |
-| `.refine` for cross-field rules                           | 🟡         | [auth.ts:11-21](../src/shared/schemas/auth.ts#L11-L21)                                                                                                                    | Coming in B2-02 (confirm password)                                  |
+| `.refine` for cross-field rules                           | 🟡         | [auth.ts:11-21](../src/shared/schemas/auth.ts#L11-L21)                                                                                                                    | `when` added so it runs with other fields invalid (B2-02)           |
 | `as const` + `(typeof X)[number]`                         | 🔴         | [mocks/config.ts:1-7](../src/shared/mocks/config.ts#L1-L7)                                                                                                                | Button `variants` (B2-01)                                           |
 | async / await, `Promise`, `setTimeout`                    | 🟡         | [mocks/config.ts:9-19](../src/shared/mocks/config.ts#L9-L19)                                                                                                              | `onSubmit: async` (B2-01)                                           |
 | Throwing errors with a `code`                             | 🟢         | [features/auth/api.ts:18-27](../src/features/auth/api.ts#L18-L27)                                                                                                         | Caught in `useLoginForm` (B2-01)                                    |
@@ -169,8 +170,6 @@ Expected concepts: Expo Router file routing and layouts, protected routes, React
 
 ---
 
-# Present
-
 ## B2-01 · Login View
 
 Expected concepts: safe-area insets, lookup objects, wrapper components, borrowing library prop types, variants vs states, conditional rendering, compound components, TanStack Form fields, controlled inputs, refs, form state, server errors on a field.
@@ -245,14 +244,63 @@ Expected concepts: safe-area insets, lookup objects, wrapper components, borrowi
 
 ---
 
-# Future
-
-Expected concepts are a forecast. **Seen** means it's already in this log, so I write it cold.
+# Present
 
 ## B2-02 · Register View
 
 Expected concepts: cross-field validation (`confirmPassword` re-checks when `password` changes), field `listeners` / `onChangeListenTo`, `BackButton` with `router.back()`, `ChevronLeft` icon, helper text replaced by the error.
 Seen: ScreenContainer, FormField, FormError, Button, `useForm`, `form.Field`, refs + return key, `useSelector`, try/catch + server error on a field (🔴 owed), the screen layout (🔴 owed).
+
+### BackButton
+
+| Concept                                                   | Confidence | Evidence                                                                                                         | Where                                                                                                                                                          |
+| --------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pressable icon button + accessibility role/label          | 🟡         | Wrote it from the eye toggle (🔴 owed from B2-01); first draft had a `route` prop pushing a route, never destructured | [back-button/index.tsx](../src/shared/components/ui/back-button/index.tsx)                                                                                     |
+| Function type for a callback prop `() => void`            | 🟡         | Typed `onPress?: boolean` (I-2); fixed after the review                                                          | [back-button/index.tsx:6](../src/shared/components/ui/back-button/index.tsx#L6)                                                                               |
+| `??` fallback with a function (`onPress ?? router.back`)  | 🟡         | Asked "how exactly with ??"; wrote `onPress ?? \|\| () => ...`; then put it in my own words correctly ("does onPress exist? if not, use the preset") | [back-button/index.tsx:14](../src/shared/components/ui/back-button/index.tsx#L14)                                                                             |
+| Pass a function, don't call it (`router.back` vs `router.back()`) | 🟡 | Explained with the `?? ""` example; used it right                                                                | [back-button/index.tsx:14](../src/shared/components/ui/back-button/index.tsx#L14)                                                                             |
+| Pressed state + shape on the touch target (`rounded-full active:bg-default`) | 🟡 | Reused my ghost variant's `active:`, but put the classes on the icon instead of the Pressable (I-3)              | [back-button/index.tsx:13](../src/shared/components/ui/back-button/index.tsx#L13)                                                                             |
+| Negative margin to line an icon up with the edge (`-ml-1.5`) | 🔴      | Claude gave the class                                                                                            | [back-button/index.tsx:13](../src/shared/components/ui/back-button/index.tsx#L13)                                                                             |
+| YAGNI: the parent decides visibility, not the component   | 🟡         | Wanted to keep `isVisible` (copied from the eye toggle) for a future top bar; agreed to drop it after the challenge | [back-button/index.tsx](../src/shared/components/ui/back-button/index.tsx)                                                                                     |
+
+### Form and screen
+
+| Concept                                                   | Confidence | Evidence                                                                                                         | Where                                                                                                                                                          |
+| --------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Zod 4 `.refine` skipped while fields are invalid → `when` | 🟡         | New; wrote the line from the example; my summary mixed up `when` (should it run?) and the refine (did it pass?)   | [auth.ts:18-22](../src/shared/schemas/auth.ts#L18-L22)                                                                                                         |
+| Form-level schema re-runs on every change (no `onChangeListenTo`) | 🟡 | Proposed "logical to check on change" without the why; confirmed on Android                                     | [use-register-form.ts:13-17](../src/features/auth/use-register-form.ts#L13-L17)                                                                                |
+| `useForm` hook (defaults, validators, `onSubmit`)         | 🟢         | Wrote `useRegisterForm` cold from my Login hook; up from 🟡                                                      | [use-register-form.ts](../src/features/auth/use-register-form.ts)                                                                                              |
+| try / catch + server error on a field (`setFieldMeta`)    | 🟢         | Was 🔴 owed; wrote it cold on the right field; message paraphrased instead of the docs' text (I-8)               | [use-register-form.ts:28-45](../src/features/auth/use-register-form.ts#L28-L45)                                                                                |
+| Form `listeners.onChange` clearing the server error       | 🟡         | Was 🔴 owed; copied it but kept `"password"` instead of `"email"` (I-3)                                          | [use-register-form.ts:18-26](../src/features/auth/use-register-form.ts#L18-L26)                                                                                |
+| One object param (`signUp({ ... })`)                      | 🟡         | Passed three args again (I-7, third time); called the object "the array thingy"                                  | [use-register-form.ts:29-33](../src/features/auth/use-register-form.ts#L29-L33)                                                                                |
+| Screen layout with spacing classes                        | 🟡         | Was 🔴 owed (Claude wrote Login's); wrote Register myself; many Login leftovers (placeholders, "Sign in", `push`) | [register.tsx](../src/app/%28auth%29/register.tsx)                                                                                                             |
+| Return-key chain over four fields with refs               | 🟡         | First draft had one ref shared by both password fields and username focusing password (I-3); fixed after the list | [register.tsx:17-19](../src/app/%28auth%29/register.tsx#L17-L19)                                                                                               |
+| `autoComplete="new-password"` on sign-up                  | 🟡         | Given in the step list; applied it                                                                               | [register.tsx:78,98](../src/app/%28auth%29/register.tsx#L78)                                                                                                   |
+| `router.back` vs `push` vs `dismissTo` (navigation history) | 🟡       | Argued `push("/login")`; conceded after §3.6 (Login is the root, `push` stacks a second one)                     | [register.tsx:122](../src/app/%28auth%29/register.tsx#L122)                                                                                                    |
+
+**Good arguments I made:** a component should be configurable (the `route` idea, which `onPress` already covers); the "Log in" link should name its destination, which led to `dismissTo` instead of a bare `back()`.
+
+**Identified issues in this issue:** I-2, I-3, I-7 (third time), I-8 (new).
+
+**Paid off from B2-01's Owed:** the eye-toggle Pressable pattern (via BackButton), try/catch + `setFieldMeta` + listener, the screen layout.
+
+**Owed (🔴, I write these next time they come up):** the negative-margin edge alignment.
+
+**Decisions (for the PR):**
+
+- Zod 4 skips an object `.refine` while any field is invalid, so "Passwords don't match" never showed with an empty username. `RegisterSchema`'s refine gets `when: () => true` (form values are always strings, so the compare can't crash).
+- No `onChangeListenTo`: the form-level `RegisterSchema` re-runs on every change. Confirmed on Android: editing Password clears or brings back the mismatch error.
+- `ChangePasswordSchema` has the same `.refine` bug. Fix it in B6-02.
+- BackButton folder is `ui/back-button/` (kebab-case convention), not the ticket's `ui/BackButton`.
+- Chevron uses BackButton's default `router.back()` (generic, Art View reuses it). The "Log in" link uses `router.dismissTo("/login")`: it names Login, and `push` would stack a second Login, so Android back on it would return to Register instead of exiting (Doc §3.6). After `signUp`, no navigation: the `Stack.Protected` guard switches to the tabs.
+- Register keeps the Login-style Logo + "Create your account" subtitle instead of the spec's `display` title (my choice; deviates from `Register.dc.html` / UI §5.3).
+- **Before the PR:** the username helper at [register.tsx:37](../src/app/%28auth%29/register.tsx#L37) must be the exact docs text with `_`, not `-`.
+
+---
+
+# Future
+
+Expected concepts are a forecast. **Seen** means it's already in this log, so I write it cold.
 
 ## B2-03 · Auth Error Mapping
 
@@ -327,7 +375,8 @@ Seen: lookup-object variants.
 ## B6-02 · Change Password Sheet
 
 Expected concepts: extracting a shared `AppSheet`, a form inside a sheet, reauthentication (mock), toast.
-Seen: the whole Login form pipeline, `mapAuthError` (B2-03).
+Seen: the whole Login form pipeline, `mapAuthError` (B2-03), Zod `when` on a refine (B2-02).
+To do: add `when` to `ChangePasswordSchema`'s refines (same Zod 4 bug as B2-02).
 
 ## B6-03 · Delete Account Sheet
 

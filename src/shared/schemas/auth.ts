@@ -18,6 +18,7 @@ export const RegisterSchema = z
   .refine((data) => data.password === data.confirmPassword, {
     error: "Passwords don't match",
     path: ["confirmPassword"],
+    when: () => true,
   });
 
 export type RegisterInput = z.infer<typeof RegisterSchema>;
