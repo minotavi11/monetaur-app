@@ -374,6 +374,10 @@ Expected concepts are a forecast. **Seen** means it's already in this log, so I 
 Expected concepts: TanStack Query hooks (`useInfiniteQuery`), query keys, `FlashList`, `expo-image`, image aspect ratio from `onLoad`, splitting a screen into feature components.
 Seen: TanStack Query client (B1), mock API (B1), ScreenContainer `edges`.
 
+**Decisions (for the PR):**
+
+- The hero is the FlashList's `ListHeaderComponent`, not a fixed block above the list. A fixed hero would take about 120px of a small screen for good. Inside the list it scrolls away and the feed gets the whole screen (Doc §7.3). In B3-04 the search bar pins as a sticky list item (Doc line 3550: "FlashList sticky or plain"). I said "obviously inside", but my reasons (overflow, "adaptive") were off. Claude gave the real ones.
+
 ## B3-02 · Home Loading, Error & Empty States
 
 Expected concepts: query status (`isPending`, `isError`), `Skeleton`, a reusable `EmptyState`, retry with `refetch`.
