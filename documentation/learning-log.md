@@ -32,13 +32,13 @@ Patterns that keep coming back. Claude flags these **before** they happen.
 | #   | Pattern                                                                                                                                  | Seen in                                                                                                                                                                     | Habit to build                                                                         |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | I-1 | **One value vs an array.** Typing a single choice as `("a" \| "b")[]`.                                                                   | Logo `size`, Button `variant` (B2-01)                                                                                                                                       | Ask: "does this prop hold one thing or a list?" Only `edges` is a list.               |
-| I-2 | **Where does a value come from?** Inventing it, computing it, or taking it as a prop when it should be the other way.                     | `errorMessage` as a FormField prop; `field.state.isInvalid` (doesn't exist) twice; `isDisabled` computed from errors; `isDisabled` put into `secureTextEntry` (B2-01); `onPress?: boolean` (B2-02)        | Before writing a value, say its source: **prop from the screen**, **computed here**, or **library state**. |
+| I-2 | **Where does a value come from?** Inventing it, computing it, or taking it as a prop when it should be the other way.                     | `errorMessage` as a FormField prop; `field.state.isInvalid` (doesn't exist) twice; `isDisabled` computed from errors; `isDisabled` put into `secureTextEntry` (B2-01); `onPress?: boolean` (B2-02); invented a register `invalid-credential` row, hardcoded messages instead of `result.message` (B2-03)        | Before writing a value, say its source: **prop from the screen**, **computed here**, or **library state**. |
 | I-3 | **Wrong place in the tree / file.** Right code, wrong spot.                                                                              | Spinner inside the Label (twice); `onSubmitEditing` on the wrong field; ternary outside its key in `style`; FormField code in FormError's file; hook in `shared/hooks` (B2-01); `own` / `base` outside `makeWorks` so `artistId` didn't exist; TODO at the top of the file instead of inside the function (B1-04); `await mockDelay()` at file top level, fonts + splash inside `AppProviders`, deleted the wrong lines in `signOut` (B1-06); BackButton classes on the icon, listener left on `password`, one ref on two fields, TODO at the file top again (B2-02) | Read the JSX top-down and say what is **inside** what before saving.                  |
 | I-4 | **Classes and tokens that don't exist.** Missing prefix, gluestack names, hardcoded colors.                                              | `default` without `bg-`; `text-error-700`, `text-destructive`, `text-default-foreground`; `"white"` / `"black"` for the spinner (B2-01)                                       | Only tokens from `theme.css`, always with `bg-` / `text-` / `border-`.                |
-| I-5 | **Guessing API names instead of checking.**                                                                                              | `field.state.isInvalid`, Spinner `fill`, typo `isDIsabled` (B2-01); `{lenght.count}`, `colors` copied from the example, `throw` inside a ternary, a function call as an object key (B1-04) | Hover the type in the editor, or check the docs, before using a prop.                 |
+| I-5 | **Guessing API names instead of checking.**                                                                                              | `field.state.isInvalid`, Spinner `fill`, typo `isDIsabled` (B2-01); `{lenght.count}`, `colors` copied from the example, `throw` inside a ternary, a function call as an object key (B1-04); `ApplyAuthError`, a second selector as `useSelector`'s 3rd arg (B2-03) | Hover the type in the editor, or check the docs, before using a prop.                 |
 | I-6 | **Computed, then thrown away.** A value is built but never returned or stored.                                                           | `makeWorks(...)` called without saving the result, then called twice; `mockFail` Promise that never settles; `Array.from` without `return` (B1-04); `shouldDehydrateQuery` returned only on the `true` path (B1-06) | After each line that computes something, ask: **who uses this?** If nobody, return or store it. |
 | I-7 | **Signature doesn't match its contract.** Function takes different arguments than the ticket / type says.                               | `signUp(username, email, password)` instead of `signUp({ ... })`, in `api.ts` and again in the provider (B1-06); `signUp(email, password, username)` in `useRegisterForm` (B2-02) | Before writing a function, read its type or ticket line and copy the parameter shape exactly. |
-| I-8 | **Paraphrasing copy instead of copying it.** UI text written from memory or carried over from a similar screen.                         | "Email is already in use.", "Sign in", Login placeholders on Register, `3-20 … - and .` with a hyphen instead of `_` (B2-02)                                                 | Copy-paste every label, placeholder, helper and error from the ticket / docs. Never retype them. |
+| I-8 | **Paraphrasing copy instead of copying it.** UI text written from memory or carried over from a similar screen.                         | "Email is already in use.", "Sign in", Login placeholders on Register, `3-20 … - and .` with a hyphen instead of `_` (B2-02); "Password is incorrect." for change password, `NETWORK` where the context has its own copy (B2-03) | Copy-paste every label, placeholder, helper and error from the ticket / docs. Never retype them. |
 
 ---
 
@@ -244,8 +244,6 @@ Expected concepts: safe-area insets, lookup objects, wrapper components, borrowi
 
 ---
 
-# Present
-
 ## B2-02 · Register View
 
 Expected concepts: cross-field validation (`confirmPassword` re-checks when `password` changes), field `listeners` / `onChangeListenTo`, `BackButton` with `router.back()`, `ChevronLeft` icon, helper text replaced by the error.
@@ -298,20 +296,78 @@ Seen: ScreenContainer, FormField, FormError, Button, `useForm`, `form.Field`, re
 
 ---
 
-# Future
-
-Expected concepts are a forecast. **Seen** means it's already in this log, so I write it cold.
-
 ## B2-03 · Auth Error Mapping
 
 Expected concepts: a pure mapping function with a lookup table, a typed `context` union, a result object `{ target, message }`, applying it to the form (field or form-level).
 To argue: TanStack offers two ways to set server errors (`setFieldMeta` vs an `onSubmitAsync` validator that returns field errors). I pick one with arguments.
-Seen: lookup object, string unions, server error on a field (🔴), FormError.
+Seen: lookup object, string unions, server error on a field (🟢 since B2-02), FormError.
+
+| Concept                                                   | Confidence | Evidence                                                                                                         | Where                                                                                                                                                          |
+| --------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Module-level `let` as state that lives until app restart  | 🟡         | Wrote the counter; checked before incrementing (5th attempt didn't trigger), hid `++` inside the thrown object, typo `failedLoggins`; asked "`++` on top of what?" | [api.ts:6,25-36](../src/features/auth/api.ts#L25-L36)                                                                                                          |
+| Lookup design: nested object vs array of rows             | 🔴         | Proposed an array of rows; "not too sure, go with what you recommend"                                            | [map-auth-error.ts](../src/features/auth/map-auth-error.ts)                                                                                                    |
+| `Record<Union, Partial<Record<string, T>>>` + result types | 🔴        | Claude wrote the types and the `login` block                                                                     | [map-auth-error.ts:3-30](../src/features/auth/map-auth-error.ts)                                                                                               |
+| Filling a lookup table from a spec table                  | 🟡         | Wrote the other three blocks: `any: GENERIC` keys, an invented register `invalid-credential` row, wrong messages and target (I-2, I-8) | [map-auth-error.ts:39-63](../src/features/auth/map-auth-error.ts)                                                                                              |
+| Shared constants for repeated results                     | 🟡         | Used them; added an `EMAIL_IN_USE` constant used once                                                            | [map-auth-error.ts:9-25](../src/features/auth/map-auth-error.ts)                                                                                               |
+| Read an unknown error's code safely (`?.`, `?? ""`) + `?? GENERIC` | 🟢 | Wrote the two-line body from the hints, correct first try                                                        | [map-auth-error.ts:72-73](../src/features/auth/map-auth-error.ts)                                                                                              |
+| Validator vs side effect (`onSubmitAsync` vs `catch`)     | 🟡         | Picked `onSubmitAsync` ("if TanStack can do it…"); agreed after the side-effect argument                         | [use-login-form.ts](../src/features/auth/use-login-form.ts)                                                                                                    |
+| `setErrorMap({ onServer: { form, fields } })`             | 🟡         | "I don't really get it"; thought `"undefined"` was a target; then set all three fields with made-up messages; got the `form` branch from Claude, wrote the field branch after the trace | [map-auth-error.ts:75-89](../src/features/auth/map-auth-error.ts)                                                                                              |
+| Computed object key `{ [key]: value }`                    | 🟡         | Explained; used it in the field branch                                                                           | [map-auth-error.ts:87](../src/features/auth/map-auth-error.ts)                                                                                                 |
+| Loosely typed `AnyFormApi` vs a fully typed `formApi`     | 🔴         | Hit "`{ fields: {} }` is not assignable to `undefined`" in the listener (Claude's mistake); Claude gave the `clearAuthError` signature, I wrote the body | [map-auth-error.ts:91-93](../src/features/auth/map-auth-error.ts)                                                                                              |
+| One `useSelector` per value                               | 🟡         | Passed a second selector as the 3rd arg (a comparator, I-5); imported the helpers into the screen; named the message const `mapAuthError` | [register.tsx:22-25](../src/app/%28auth%29/register.tsx#L22-L25)                                                                                               |
+| Cast a library type that's too narrow (`as string \| undefined`) | 🔴  | Claude gave it                                                                                                   | [register.tsx:24](../src/app/%28auth%29/register.tsx#L24)                                                                                                      |
+| Prettier vs Windows CRLF (`core.autocrlf`)                | 🟡         | `pnpm check` failed on 61 untouched files; picked `"endOfLine": "auto"` myself                                   | [.prettierrc](../.prettierrc)                                                                                                                                  |
+
+**Good arguments I made:** none argued through this time; I deferred on the lookup design and conceded the validator one. Next time, propose with a reason.
+
+**Identified issues in this issue:** I-2 (invented table row, hardcoded messages instead of `result.message`), I-5 (`ApplyAuthError`, `useSelector`'s 3rd arg), I-8 (messages in the table).
+
+**Owed (🔴, I write these next time they come up):** nested `Record` types for a lookup, the `AnyFormApi` helper typing, the `as` cast for a too-narrow library type, choosing a lookup structure myself.
+
+**Decisions (for the PR):**
+
+- Server errors are set in `onSubmit`'s `catch` with one `formApi.setErrorMap({ onServer: { form, fields } })` call (replaces `setFieldMeta`: it sets the form-level error and every field's `onServer` at once, and fields not listed are cleared; checked in form-core 1.33.5 `setErrorMap`), not in a `validators.onSubmitAsync`. A validator should only check data; `signIn` / `signUp` have side effects (session in AsyncStorage). The mapping helper is needed either way, and the `catch` + listener already works on both forms.
+- The lookup is a nested object, one block per context (`Record<AuthErrorContext, …>`), not an array of rows: no first-match ordering bug (`network-request-failed` is both generic and context-specific), and TypeScript checks every context is covered. Shared results (`NETWORK`, `TOO_MANY`, `GENERIC`) are constants so each message is written once. Unknown codes fall back to `GENERIC` with `??`. (Claude's recommendation; I wasn't sure.)
+- The union type is `AuthErrorContext`, not `AuthContext`, which is already the React context in `use-auth.ts`.
+- Bug found: `<FormError />` got no `message` on Login and Register, so form-level errors could never show. Fixed by reading the form-level error with `useSelector`.
+- Both form listeners call `clearAuthError` (one `setErrorMap({ onServer: { fields: {} } })`), so field **and** form-level server errors clear on the next edit. It lives next to `applyAuthError` and takes `AnyFormApi`, because the typed `formApi` declares `onServer` as `undefined`.
+- Mock `signIn`: a module-level `failedLogins` counter; the 5th wrong login in a row throws `auth/too-many-requests`, success resets it, app restart resets it.
+- `.prettierrc` gets `"endOfLine": "auto"`: with `core.autocrlf=true`, Windows checkouts are CRLF and `pnpm check` failed on every file.
+- **Before the PR:** rename `mapAuthError` → `formError` in [login.tsx:19,71](../src/app/%28auth%29/login.tsx#L19); add the "Something went wrong. Try again." row to Doc §9.3.
+
+---
+
+# Present
 
 ## B2-04 · Auth Navigation & Back Rules
 
 Expected concepts: the navigation stack, Android hardware back, resetting the stack on auth change, keyboard closing before back.
 Seen: protected routes (B1), `router.push`.
+
+| Concept                                                   | Confidence | Evidence                                                                                                         | Where                                                                                                                                                          |
+| --------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Protected routes drop the other group's history on auth change | 🟢    | Ran login, register and sign-out, then back: always exits; no stack reset needed                                 | [src/app/\_layout.tsx:51-56](../src/app/_layout.tsx#L51-L56)                                                                                                   |
+| Testing navigation against a spec table on a device       | 🟢         | Ran all 7 rows on Android myself, all pass                                                                       | [github_issues.md B2-04](github_issues.md)                                                                                                                      |
+| Splash held until auth resolves (no Login flash)          | 🟡         | Confirmed on restart with a stored session; the block itself is still owed from B1-06                            | [src/app/\_layout.tsx:37-48](../src/app/_layout.tsx#L37-L48)                                                                                                   |
+| Stack initial route (`unstable_settings.anchor`)          | 🔴         | Explained only; not needed, cold start opens Login                                                               | [(auth)/\_layout.tsx](../src/app/%28auth%29/_layout.tsx)                                                                                                       |
+
+**Good arguments I made:** kept `landing.tsx` as a planned intro screen after the core features; ran the cold-start test before deciding, and it showed Login, so no change was needed.
+
+**Identified issues in this issue:** none.
+
+**Decisions (for the PR):**
+
+- Every row of the B2-04 table passes on Android with the existing code; no fix was needed. `Stack.Protected` already removes the auth screens after sign-in and the tabs after sign-out, so no manual stack reset (Doc §3.1).
+- `src/app/(auth)/landing.tsx` stays as a stub for a future intro screen (my choice, out of scope for B2). Cold start opens Login, not Landing. If that ever changes, set `export const unstable_settings = { anchor: "login" }` in `(auth)/_layout.tsx`.
+
+**Batch B2 done.** Leftovers before the B2 PR: rename `mapAuthError` → `formError` in [login.tsx:19,71](../src/app/%28auth%29/login.tsx#L19); add the "Something went wrong. Try again." row to Doc §9.3; the username helper at [register.tsx:41](../src/app/%28auth%29/register.tsx#L41) needs the en dash `3–20` and no trailing space.
+
+---
+
+# Future
+
+Expected concepts are a forecast. **Seen** means it's already in this log, so I write it cold.
+
 
 ## B3-01 · Home View: Artist of the Day
 

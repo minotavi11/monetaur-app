@@ -16,6 +16,10 @@ export default function Login() {
   const passwordRef = useRef<TextInput>(null);
   const isSubmitting = useSelector(form.store, (s) => s.isSubmitting);
   const canSubmit = useSelector(form.store, (s) => s.canSubmit);
+  const formError = useSelector(
+    form.store,
+    (s) => s.errorMap.onServer as string | undefined,
+  );
 
   return (
     <ScreenContainer scrollable centered>
@@ -64,7 +68,7 @@ export default function Login() {
         </form.Field>
       </View>
 
-      <FormError />
+      <FormError message={formError} />
 
       <Button
         fullWidth

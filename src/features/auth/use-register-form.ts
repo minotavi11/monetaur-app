@@ -1,6 +1,7 @@
 import { useAuth } from "@/shared/hooks/use-auth";
 import { RegisterSchema } from "@/shared/schemas/auth";
 import { useForm } from "@tanstack/react-form";
+import { applyAuthError, clearAuthError, mapAuthError } from "./map-auth-error";
 export function useRegisterForm() {
   const { signUp } = useAuth();
   return useForm({
@@ -17,11 +18,7 @@ export function useRegisterForm() {
     },
     listeners: {
       onChange: ({ formApi }) => {
-        if (!formApi.getFieldMeta("email")?.errorMap.onServer) return;
-        formApi.setFieldMeta("email", (prev) => ({
-          ...prev,
-          errorMap: { ...prev.errorMap, onServer: undefined },
-        }));
+        clearAuthError(formApi);
       },
     },
     onSubmit: async ({ value, formApi }) => {
@@ -32,16 +29,7 @@ export function useRegisterForm() {
           username: value.username,
         });
       } catch (error) {
-        // TODO: replace with mapAuthError (B2-03)
-        if ((error as { code?: string }).code === "auth/email-already-in-use") {
-          formApi.setFieldMeta("email", (prev) => ({
-            ...prev,
-            errorMap: {
-              ...prev.errorMap,
-              onServer: "An account with this email already exists.",
-            },
-          }));
-        }
+        applyAuthError(formApi, mapAuthError(error, "register"));
       }
     },
   });

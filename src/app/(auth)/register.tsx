@@ -19,6 +19,10 @@ export default function Register() {
   const confirmPasswordRef = useRef<TextInput>(null);
   const isSubmitting = useSelector(form.store, (s) => s.isSubmitting);
   const canSubmit = useSelector(form.store, (s) => s.canSubmit);
+  const formError = useSelector(
+    form.store,
+    (s) => s.errorMap.onServer as string | undefined,
+  );
 
   return (
     <ScreenContainer scrollable>
@@ -34,7 +38,7 @@ export default function Register() {
               field={field}
               label="Username"
               autoCapitalize="none"
-              helperText="3-20 characters: letters, numbers, - and . "
+              helperText="3–20 characters: letters, numbers, _ and ."
               autoComplete="username"
               returnKeyType="next"
               onSubmitEditing={() => emailRef.current?.focus()}
@@ -105,7 +109,7 @@ export default function Register() {
         </form.Field>
       </View>
 
-      <FormError />
+      <FormError message={formError} />
 
       <Button
         fullWidth

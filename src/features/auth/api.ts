@@ -3,6 +3,8 @@ import { MOCK_MODE, mockDelay } from "@/shared/mocks/config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 const SESSION_KEY = "auth.session";
 
+let failedLogins = 0;
+
 const users = [
   {
     username: "tavi",
@@ -20,10 +22,18 @@ export async function signIn(email: string, password: string) {
     };
 
   const found = users.find((u) => u.email === email && u.password === password);
-  if (!found)
+  if (!found) {
+    failedLogins++;
+    if (failedLogins >= 5) {
+      throw {
+        code: "auth/too-many-requests",
+      };
+    }
     throw {
       code: "auth/invalid-credential",
     };
+  }
+  failedLogins = 0;
 
   const { password: _, ...user } = found;
   await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(user));
