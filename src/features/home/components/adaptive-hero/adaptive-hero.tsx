@@ -1,0 +1,29 @@
+import { type HomeMode } from "@/features/home/home-mode";
+import { artistOfTheDay } from "@/shared/utils/artist-of-the-day";
+import { formatLifespan } from "@/shared/utils/format";
+import { Text, View } from "react-native";
+import { type SharedValue } from "react-native-reanimated";
+export type AdaptiveHeroProps = {
+  mode: HomeMode;
+  scrollY?: SharedValue<number>;
+};
+export function AdaptiveHero({ mode }: AdaptiveHeroProps) {
+  if (mode.kind !== "artistOfTheDay") {
+    //TODO: other modes (B3-05, B3-06)
+    return null;
+  }
+  const artist = artistOfTheDay();
+  return (
+    <View className="pt-4 gap-1">
+      <Text className="tracking-[0.6px] typo-caption-strong text-muted">
+        ARTIST OF THE DAY
+      </Text>
+      <Text className="typo-display text-foreground">{artist.name}</Text>
+      <Text className="typo-body text-muted">
+        {formatLifespan(artist.birthYear, artist.deathYear)}
+        {" · "}
+        {artist.movementName}
+      </Text>
+    </View>
+  );
+}

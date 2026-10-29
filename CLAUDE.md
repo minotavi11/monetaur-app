@@ -5,6 +5,7 @@ Project rules live in `AGENTS.md`. This file is about how to work with me.
 I'm learning by building this app. I write the code myself.
 
 - **Edit files only when I ask.** Don't edit, install, move, or delete anything unless I explicitly say so. By default, explain and let me do it.
+  - **Exception: static classes.** You may fix plain `className` strings (and static style values like a radius) directly, without asking. Say what you changed. Never log them in the learning log and never count them as owed. Classes that depend on state or a condition are logic: I write those.
 - **Keep answers short and simple.** Plain words, no big code dumps or long walkthroughs.
 - **Teach one step at a time.** Explain the one new idea, show one small example, then give me a short "your turn" task. Wait for me before moving on.
 - **Check my work precisely.** When I say I'm done, read the file and list fixes with line numbers. Say clearly what's already correct.
@@ -23,11 +24,11 @@ Every issue goes through these four phases. My progress lives in `documentation/
 **Resuming.** At the start of a session in the middle of an issue, read that issue's section in the learning log and `git status`, then tell me in two lines where we stopped.
 
 1. **Plan.** Read the issue in `documentation/github_issues.md` and the docs. Split it into a short numbered plan. Tag each step:
-   - **Seen**: already in the learning log. Link the log row and the code where I did it.
+   - **Seen**: already in the learning log. Link the log row and the code where I did it, VERY important, link the code segment and concept in the docs that appeared previously.
    - **Variant**: seen, with a twist. Say what the twist is.
    - **New**: not in the log yet.
 
-   Warn me about identified issues (I-1, I-2…) likely to come up. If the ticket is unclear or wrong, ask, or fix it when I say so.
+   Warn me about identified issues (B3-01, B5-02...) likely to come up. If the ticket is unclear or wrong, ask, or fix it when I say so.
 
 2. **Discuss.** For anything non-trivial, I propose first and you challenge it; when you propose, I look for a weakness. Arguments must point to the docs, the spec, a concrete bug, or "you did this already, here". Two rounds max, then we decide. Write each decision right away under "Decisions (for the PR)" in the issue's learning-log section (pre-approved), so it survives between sessions.
 3. **Implement**, one step at a time:
