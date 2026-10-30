@@ -1084,6 +1084,7 @@ UserProfile   // exactly Section 5.2
 | ---------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Saved            | No saved artworks            | `EmptyState`: `Heart` icon, "Your gallery is empty", "Tap the heart on any artwork to save it here." |
 | Saved            | Filter/search has no results | `EmptyState`: `SearchX`, "No saved artworks found", "Try another title, artist or movement."         |
+| Home             | Artist has no artworks       | `EmptyState`: `ImageOff`, "Nothing here yet", "Check back later."                                    |
 | Home search      | No artists and no artworks   | `EmptyState`: `SearchX`, "No artworks found", "Try another artist, title or art movement."           |
 | Home movement    | Movement returns no artworks | `EmptyState`: `ImageOff`, "Nothing here yet", "Try another movement."                                |
 | Art View details | All detail fields missing    | Details list hidden; title, artist, and image still shown                                            |

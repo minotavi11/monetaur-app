@@ -19,6 +19,29 @@ import {
   SearchArtistRowSchema,
 } from "@/shared/schemas/sparql";
 const PAGE_SIZE = 20;
+
+const mockPage = async ({
+  sourceId,
+  page,
+}: {
+  sourceId: string;
+  page: number;
+}) => {
+  await mockDelay();
+  mockFail();
+  if (MOCK_MODE === "empty") {
+    return { items: [], hasMore: false };
+  }
+  if (MOCK_MODE === "errorNext" && page > 0) {
+    throw new Error("Mock error");
+  }
+  const all = makeWorks(sourceId, 45);
+  const start = page * PAGE_SIZE;
+  const items = all.slice(start, start + PAGE_SIZE);
+  const hasMore = start + PAGE_SIZE < all.length;
+  return { items, hasMore };
+};
+
 export async function getArtistWorks({
   artistId,
   page,
@@ -28,17 +51,7 @@ export async function getArtistWorks({
 }): Promise<{ items: ArtworkListItem[]; hasMore: boolean }> {
   // TODO: wire to Wikidata (B7-02)
 
-  await mockDelay();
-  mockFail();
-
-  if (MOCK_MODE === "empty") {
-    return { items: [], hasMore: false };
-  }
-  const all = makeWorks(artistId, 45);
-  const start = page * PAGE_SIZE;
-  const items = all.slice(start, start + PAGE_SIZE);
-  const hasMore = start + PAGE_SIZE < all.length;
-  return { items, hasMore };
+  return mockPage({ sourceId: artistId, page });
 }
 
 export async function getMovementWorks({
@@ -49,17 +62,8 @@ export async function getMovementWorks({
   page: number;
 }): Promise<{ items: ArtworkListItem[]; hasMore: boolean }> {
   // TODO: wire to Wikidata (B7-02)
-  await mockDelay();
-  mockFail();
 
-  if (MOCK_MODE === "empty") {
-    return { items: [], hasMore: false };
-  }
-  const all = makeWorks(movementId, 45);
-  const start = page * PAGE_SIZE;
-  const items = all.slice(start, start + PAGE_SIZE);
-  const hasMore = start + PAGE_SIZE < all.length;
-  return { items, hasMore };
+  return mockPage({ sourceId: movementId, page });
 }
 
 export async function getArtwork(id: string): Promise<ArtworkDetail> {

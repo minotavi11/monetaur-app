@@ -28,6 +28,9 @@ Until the backend batches, `src/features/*/api.ts` returns fixtures from `src/sh
 | `slow`         | Fixtures after 3 s (loading states)      |
 | `error`        | Every call fails (error states)          |
 | `empty`        | Lists return no items (empty states)     |
+| `errorNext`    | Page 1 loads, later pages fail (next-page error) |
+
+Clear the app's storage between modes: list queries are persisted, so old cards would hide the loading, error and empty states.
 
 Restart with `pnpm start:clean` after changing it.
 

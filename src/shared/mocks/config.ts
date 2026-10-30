@@ -1,10 +1,10 @@
-const MOCK_MODES = ["ok", "slow", "error", "empty"] as const;
+const MOCK_MODES = ["ok", "slow", "error", "empty", "errorNext"] as const;
 
 type MockMode = (typeof MOCK_MODES)[number];
 const raw = process.env.EXPO_PUBLIC_MOCK_MODE;
 export const MOCK_MODE: MockMode = MOCK_MODES.includes(raw as MockMode)
   ? (raw as MockMode)
-  : "ok";
+  : "errorNext";
 
 export const mockDelay = () =>
   new Promise((resolve) =>
