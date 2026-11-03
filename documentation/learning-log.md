@@ -465,6 +465,10 @@ Expected concepts are a forecast. **Seen** means it's already in this log, so I 
 Expected concepts: shared saved-ids store with subscribers, optimistic UI, double-tap gesture (Gesture Handler), a Reanimated scale bump, toast.
 Seen: context (B1), `useState`.
 
+**Decisions (for the PR):**
+
+- `savedAt` stays a Firebase `Timestamp` in the hook's output, matching `SavedArtworkSchema` and the B8 shape. The mock persists it as milliseconds (`Date.now()`) in AsyncStorage and rebuilds it with `Timestamp.fromMillis` on load, because a `Timestamp` doesn't survive `JSON.stringify` / `parse`. I proposed a day-month-year string; dropped it because Saved sorts by `savedAt` desc (Doc §5.5), and a date string ties every save of the same day and sorts days wrongly as text. Formatting is for display only.
+
 ## B3-04 · Search Bar & Hero Collapse
 
 Expected concepts: Reanimated scroll handler, shared values, interpolation, a pinned header with a shadow, `SearchBar` as a controlled input.
