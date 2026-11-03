@@ -31,7 +31,6 @@ export function HeartButton({
         stroke={saved ? "none" : outline}
         fill={saved ? color : "none"}
       />
-      s
     </Pressable>
   );
 }

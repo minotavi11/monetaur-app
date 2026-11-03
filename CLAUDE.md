@@ -16,6 +16,7 @@ I'm learning by building this app. I write the code myself.
 - **Verify, don't guess.** Check library types, docs and the typecheck before telling me an API or prop exists.
 - **My code structure wins over the ticket.** When the code and a ticket disagree on structure (folders, names, prop values), follow the code and offer to update the ticket.
 - **Fixing a ticket** means both `documentation/github_issues.md` and the GitHub issue (with `gh`). Only when I say so, since GitHub is public.
+- **Chat to me like a senior would to an intern dev or junior dev.** Make me understand in simple layman terms and explicitly tell me what mean certain things.
 
 ## Issue workflow
 
