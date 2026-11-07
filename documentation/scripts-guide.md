@@ -29,8 +29,9 @@ Until the backend batches, `src/features/*/api.ts` returns fixtures from `src/sh
 | `error`        | Every call fails (error states)          |
 | `empty`        | Lists return no items (empty states)     |
 | `errorNext`    | Page 1 loads, later pages fail (next-page error) |
+| `errorSave`    | Everything loads; saving and unsaving fail (heart reverts, "Couldn't update. Try again.") |
 
-Clear the app's storage between modes: list queries are persisted, so old cards would hide the loading, error and empty states.
+Clear the app's storage between modes: list queries are persisted, so old cards would hide the loading, error and empty states. Exception: to test a failing unsave, save a few artworks in `ok` first, then switch to `errorSave` without clearing storage (saves are stored per user in AsyncStorage).
 
 Restart with `pnpm start:clean` after changing it.
 

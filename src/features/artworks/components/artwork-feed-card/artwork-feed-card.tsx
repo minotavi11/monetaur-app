@@ -1,10 +1,12 @@
+import { DoubleTapHeart, HeartButton } from "@/shared/components";
+import { useSavedIds } from "@/shared/hooks/use-saved-ids";
 import { type ArtworkListItem } from "@/shared/schemas/artwork";
 import { formatYear } from "@/shared/utils/format";
 import { imageUrl } from "@/shared/utils/image-url";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
-import { Heart, ImageOff } from "lucide-react-native";
+import { ImageOff } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 export type ArtworkFeedCardProps = {
@@ -20,6 +22,7 @@ export function ArtworkFeedCard({ artwork }: ArtworkFeedCardProps) {
   const detailsString = details.filter(Boolean).join(" · ");
   const [failed, setFailed] = useState(false);
   const muted = useThemeColor("muted");
+  const { isSaved, save } = useSavedIds();
   const openArtwork = () =>
     router.push({
       pathname: "/artwork/[id]",
@@ -39,7 +42,15 @@ export function ArtworkFeedCard({ artwork }: ArtworkFeedCardProps) {
           </View>
         </Pressable>
       ) : (
-        <Pressable onPress={openArtwork}>
+        <DoubleTapHeart
+          onPress={openArtwork}
+          onDoubleTap={() => {
+            if (!isSaved(artwork.id)) {
+              if (!size) return;
+              save(artwork, size);
+            }
+          }}
+        >
           <Image
             style={{ width: "100%", aspectRatio: ratio, borderRadius: 16 }}
             contentFit="contain"
@@ -50,7 +61,7 @@ export function ArtworkFeedCard({ artwork }: ArtworkFeedCardProps) {
             }
             onError={() => setFailed(true)}
           />
-        </Pressable>
+        </DoubleTapHeart>
       )}
       <View className="mt-2 flex-row items-start justify-between gap-2">
         <Pressable className="flex-1" onPress={openArtwork}>
@@ -63,8 +74,9 @@ export function ArtworkFeedCard({ artwork }: ArtworkFeedCardProps) {
             </Text>
           </View>
         </Pressable>
-        {/*  TODO: replace this with a proper like button  in B3-03 */}
-        <Heart color="red" size={24} fill="none" />
+        <View className="-mr-2.5">
+          <HeartButton artwork={artwork} dimensions={failed ? null : size} />
+        </View>
       </View>
     </View>
   );

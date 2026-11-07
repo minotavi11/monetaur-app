@@ -931,17 +931,17 @@ Make the heart work: tap the heart or double-tap the image to save an artwork, w
 
 | Component        | Location                                     | Notes                                                                                                                                                                        |
 | ---------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `HeartButton`    | `src/shared/components/ui/HeartButton`       | 44 × 44 touch target, `Heart` 24px. Outline `foreground` when not saved, filled `accent` when saved. Scale bump 1 → 1.2 → 1 (200 ms) on save. Props: `artwork`, `dimensions`, `size`, `movementContext`. |
-| `DoubleTapHeart` | `src/shared/components/ui/DoubleTapHeart`    | Gesture wrapper. Double-tap saves (never unsaves) and plays the burst. A single tap passes through to its child's `onPress`. Props: `onDoubleTap`, `onPress`, `children`.   |
-| Toast            | root layout + `src/shared/hooks/useToast`    | HeroUI `Toast` provider at the root (so a toast survives route changes), plus a `useToast()` hook with the project's copy and style.                                          |
-| `useSavedIds`    | `src/shared/hooks/useSavedIds`               | Final interface: `{ savedIds: Set<string>, isSaved(id), save(artwork, dimensions, movementContext?), unsave(id) }` (Doc §8.3). The body is a mock for now.                  |
+| `HeartButton`    | `src/shared/components/ui/heart-button`       | 44 × 44 touch target, `Heart` 24px. Outline `foreground` when not saved, filled `accent` when saved. Scale bump 1 → 1.2 → 1 (200 ms) on save. Props: `artwork`, `dimensions` (`{ width, height } \| null`; `null` disables it), `size`, `movementContext`. |
+| `DoubleTapHeart` | `src/shared/components/ui/double-tap-heart`  | Gesture wrapper. Double-tap plays the burst and calls `onDoubleTap` (the card saves only if not saved yet). A single tap passes through to its child's `onPress`. Props: `onDoubleTap`, `onPress`, `children`.   |
+| Toast            | `src/shared/hooks/use-app-toast.tsx`         | HeroUI's toast provider is already on in `HeroUINativeProvider` (insets set by route in `AppProviders`), plus a `useAppToast()` hook (named to avoid HeroUI's `useToast`) with the project's copy and style.                                          |
+| `useSavedIds`    | `src/shared/hooks/use-saved-ids.ts`          | Final interface: `{ savedIds: Set<string>, isSaved(id), save(artwork, dimensions, movementContext?), unsave(id) }` (Doc §8.3). The body is a mock for now. `save` / `unsave` show the toasts themselves.                  |
 
 ## Implementation Notes
 
 - **Mock saved store** (`src/shared/mocks/saved-store.ts`): a small module-level store read with `useSyncExternalStore` (no new dependency), persisted in AsyncStorage so saves survive restarts. It holds full `SavedArtwork` snapshots, because the Saved tab (B5) reads from the same store. Mark the module `// TODO: wire to Firestore onSnapshot + writeBatch (B8-02)`.
 - **`save()`** builds the snapshot from Doc §5.3: `title`, `artistId`, `artistName`, `year`, `imageUrl` (without width), `imageWidth` / `imageHeight` (from the card's `onLoad`), `movementId` / `movementName`, `searchTokens(title, artistName)` (#4) and `savedAt` (the current time in the mock).
 - **`movementId` rule** (Doc §6.9) as a pure util `resolveMovementId(artwork, contextMovementId)` in `src/shared/utils/`: the first of `ArtworkDetail.movementIds` that is curated → the context movement (the selected movement on Home) → the curated artist's `movementId` looked up by `artistId` → `null`. Include 4 example inputs and outputs in the PR.
-- **Optimistic update:** the heart changes immediately; on failure it reverts and a toast shows "Couldn't update. Try again." In `error` mock mode, saving fails so this can be tested.
+- **Optimistic update:** the heart changes immediately; on failure it reverts and a toast shows "Couldn't update. Try again." In `errorSave` mock mode, saving and unsaving fail so this can be tested (`error` also fails the feed and login, so there is no heart to tap).
 - **Toast** (Doc §8.2, UI §4.14): `toast` background, `accent-foreground` `body-strong` text, 12 × 20px padding, single line, `full` radius, `floating` shadow, 3 s, slides up 16px and fades in (~200 ms). Position 16px above the tab bar on tab screens and 40px from the bottom on Art View (decide by route). Copy: "Saved to your gallery", "Removed from your gallery", "Couldn't update. Try again."
 - **Heart burst:** a 96px solid white `Heart` centered over the image, scale 0 → 1.2 → 1 over ~250 ms (ease-out), hold briefly, fade out by ~600 ms. Not interactive. The card's heart fills red at the same moment.
 - **Gesture:** use `react-native-gesture-handler` with exclusive double-tap and single-tap gestures. The single tap waits for the double-tap to fail, so opening Art View is delayed by about 250 ms; that is expected. If the artwork is already saved, a double-tap plays the burst but writes nothing and shows no toast.
@@ -954,7 +954,7 @@ Make the heart work: tap the heart or double-tap the image to save an artwork, w
 - [ ] Double-tapping an image saves it with the white heart burst and the toast; a second double-tap only replays the burst
 - [ ] A single tap on the image still opens Art View
 - [ ] The heart state is identical on every card of the same artwork and survives an app restart
-- [ ] In `error` mock mode, a failed save reverts the heart and shows "Couldn't update. Try again."
+- [ ] In `errorSave` mock mode, a failed save reverts the heart and shows "Couldn't update. Try again."
 - [ ] The heart is disabled until the image loads and for a failed image
 - [ ] `resolveMovementId` follows Doc §6.9; the examples are in the PR
 - [ ] The toast sits 16px above the tab bar on Home (40px from the bottom on Art View, verified in #19)
