@@ -1,20 +1,34 @@
 import { type HomeMode } from "@/features/home/home-mode";
 import { artistOfTheDay } from "@/shared/utils/artist-of-the-day";
 import { formatLifespan } from "@/shared/utils/format";
-import { Text, View } from "react-native";
-import { type SharedValue } from "react-native-reanimated";
+import { Text } from "react-native";
+import Animated, {
+  Extrapolation,
+  interpolate,
+  type SharedValue,
+  useAnimatedStyle,
+} from "react-native-reanimated";
 export type AdaptiveHeroProps = {
   mode: HomeMode;
   scrollY?: SharedValue<number>;
 };
-export function AdaptiveHero({ mode }: AdaptiveHeroProps) {
+export function AdaptiveHero({ mode, scrollY }: AdaptiveHeroProps) {
+  const heroStyle = useAnimatedStyle(() => {
+    const y = scrollY?.get() ?? 0;
+    return {
+      opacity: interpolate(y, [0, 80], [1, 0], Extrapolation.CLAMP),
+      transform: [
+        { translateY: interpolate(y, [0, 80], [0, -20], Extrapolation.CLAMP) },
+      ],
+    };
+  });
   if (mode.kind !== "artistOfTheDay") {
     //TODO: other modes (B3-05, B3-06)
     return null;
   }
   const artist = artistOfTheDay();
   return (
-    <View className="pt-4 gap-1">
+    <Animated.View style={heroStyle} className="pt-4 gap-1">
       <Text className="tracking-[0.6px] typo-caption-strong text-muted">
         ARTIST OF THE DAY
       </Text>
@@ -24,6 +38,6 @@ export function AdaptiveHero({ mode }: AdaptiveHeroProps) {
         {" · "}
         {artist.movementName}
       </Text>
-    </View>
+    </Animated.View>
   );
 }
