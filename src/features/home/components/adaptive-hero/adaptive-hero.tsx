@@ -1,6 +1,7 @@
 import { type HomeMode } from "@/features/home/home-mode";
+import { getMovementById } from "@/shared/data/movements";
 import { artistOfTheDay } from "@/shared/utils/artist-of-the-day";
-import { formatLifespan } from "@/shared/utils/format";
+import { formatLifespan, formatMovementRange } from "@/shared/utils/format";
 import { Text } from "react-native";
 import Animated, {
   Extrapolation,
@@ -22,8 +23,24 @@ export function AdaptiveHero({ mode, scrollY }: AdaptiveHeroProps) {
       ],
     };
   });
+  if (mode.kind === "movement") {
+    const movement = getMovementById(mode.movementId);
+    if (!movement) return null;
+    return (
+      <Animated.View style={heroStyle} className="pt-4 gap-1">
+        <Text className="tracking-[0.6px] typo-caption-strong text-muted">
+          MOVEMENT
+        </Text>
+        <Text className="typo-display text-foreground">{movement.name}</Text>
+        <Text className="typo-body text-muted">
+          {formatMovementRange(movement.startYear, movement.endYear)}
+        </Text>
+      </Animated.View>
+    );
+  }
+
   if (mode.kind !== "artistOfTheDay") {
-    //TODO: other modes (B3-05, B3-06)
+    //TODO: other modes (B3-06)
     return null;
   }
   const artist = artistOfTheDay();

@@ -1,13 +1,15 @@
 import { InputGroup, useThemeColor } from "heroui-native";
 import { Layers, Search, X } from "lucide-react-native";
 import { Pressable } from "react-native";
+import { Chip } from "../chip";
+
 type SearchBarProps = {
   value: string;
   placeholder: string;
   movement?: string;
   onChangeText: (text: string) => void;
   onMovementPress: () => void;
-  onMovementClear?: () => void;
+  onMovementClear: () => void;
 };
 
 export function SearchBar({
@@ -31,7 +33,9 @@ export function SearchBar({
         >
           <Layers size={20} color={foregroundColor}></Layers>
         </Pressable>
-        {/* TODO: render movement chip (B3-05) */}
+        {movement && onMovementClear ? (
+          <Chip onRemove={onMovementClear} label={movement}></Chip>
+        ) : null}
       </InputGroup.Prefix>
       <InputGroup.Input
         value={value}

@@ -11,9 +11,13 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 export type ArtworkFeedCardProps = {
   artwork: ArtworkListItem;
+  movementContext?: string;
 };
 
-export function ArtworkFeedCard({ artwork }: ArtworkFeedCardProps) {
+export function ArtworkFeedCard({
+  artwork,
+  movementContext,
+}: ArtworkFeedCardProps) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(
     null,
   );
@@ -47,7 +51,7 @@ export function ArtworkFeedCard({ artwork }: ArtworkFeedCardProps) {
           onDoubleTap={() => {
             if (!isSaved(artwork.id)) {
               if (!size) return;
-              save(artwork, size);
+              save(artwork, size, movementContext);
             }
           }}
         >
@@ -75,7 +79,11 @@ export function ArtworkFeedCard({ artwork }: ArtworkFeedCardProps) {
           </View>
         </Pressable>
         <View className="-mr-2.5">
-          <HeartButton artwork={artwork} dimensions={failed ? null : size} />
+          <HeartButton
+            artwork={artwork}
+            dimensions={failed ? null : size}
+            movementContext={movementContext}
+          />
         </View>
       </View>
     </View>
